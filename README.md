@@ -1,6 +1,6 @@
 # CostofExile helper
 
-Browser extension for [costofexile.gg](https://costofexile.gg). It prices your Path of Exile 2 rare items
+Browser extension for [costofexile.com](https://costofexile.com). It prices your Path of Exile 2 rare items
 by running trade-site searches **with your own login, in your own browser, only when you click Price**.
 Not affiliated with or endorsed by Grinding Gear Games.
 
@@ -9,7 +9,7 @@ Not affiliated with or endorsed by Grinding Gear Games.
 | | |
 |---|---|
 | Reach | only `https://www.pathofexile.com/api/trade2/*` (search + fetch listings) |
-| Runs on | only costofexile.gg pages (and localhost for development) |
+| Runs on | only costofexile.com pages (and localhost for development) |
 | Sends results to | the CostofExile page that asked; the page shares asking prices (in Divine Orbs) + an item fingerprint with the CostofExile API |
 | Never | reads your trade-site pages, stash, account name or login; runs on a timer |
 
@@ -24,7 +24,7 @@ login error or maintenance answer. Results are remembered for 24 hours, so the s
 | File | |
 |---|---|
 | `manifest.json` | Manifest V3; Chrome uses `service_worker`, Firefox (121+) uses `scripts` |
-| `content.js` | on costofexile.gg: announces the helper and relays messages to the background worker |
+| `content.js` | on costofexile.com: announces the helper and relays messages to the background worker |
 | `background.js` | runs the searches: strict query, loose fallback when there are fewer than 5 results, fetches the 10 cheapest |
 | `lib.js` | rate-limit gate, currency conversion, bait-price filter (pure, unit tested) |
 

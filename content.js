@@ -1,4 +1,4 @@
-/* CostofExile helper — content script, runs only on costofexile.gg (and localhost for development).
+/* CostofExile helper — content script, runs only on costofexile.com (and localhost for development).
    It tells the page the helper is installed and relays messages between the page and the
    background worker. It reads nothing from the page except messages addressed to it. */
 (() => {
