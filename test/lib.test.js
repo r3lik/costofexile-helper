@@ -1,0 +1,43 @@
+// node --test test/
+const { test } = require("node:test");
+const assert = require("node:assert");
+require("../lib.js");
+const { parseRules, RateGate, toDivine, cleanPrices, median } = globalThis.CoeLib;
+
+const H = (o) => ({ get: (k) => o[k] ?? null });
+
+test("parses GGG rate-limit headers (values seen live on 2026-12-23)", () => {
+  const r = parseRules(H({
+    "X-Rate-Limit-Rules": "Ip",
+    "X-Rate-Limit-Ip": "5:10:60,15:60:300,30:300:1800,600:21600:3600",
+    "X-Rate-Limit-Ip-State": "1:10:0,2:60:0,2:300:0,3:21600:0",
+  }));
+  assert.deepStrictEqual(r.map((x) => [x.max, x.period, x.used]), [[5, 10, 1], [15, 60, 2], [30, 300, 2], [600, 21600, 3]]);
+});
+
+test("gate allows half the limit, then waits for the window", () => {
+  let t = 0;
+  const g = new RateGate([{ max: 5, period: 10 }], () => t);
+  for (let i = 0; i < 2; i++) { assert.strictEqual(g.wait(), 0); g.record(); t += 100; }
+  const w = g.wait(); // 2 = floor(5/2) used in the last 10 s
+  assert.ok(w > 9000 && w < 10500, `waited ${w}`);
+  t += w;
+  assert.strictEqual(g.wait(), 0);
+});
+
+test("gate respects what the player already used in another tab", () => {
+  let t = 1000;
+  const g = new RateGate([{ max: 15, period: 60 }], () => t);
+  g.update(H({ "X-Rate-Limit-Rules": "Ip", "X-Rate-Limit-Ip": "15:60:300", "X-Rate-Limit-Ip-State": "8:60:0" }));
+  assert.ok(g.wait() > 59000);
+});
+
+test("converts listings to divine and drops bait prices", () => {
+  const L = (amount, currency) => ({ listing: { price: { amount, currency } } });
+  const divs = toDivine([L(1, "divine"), L(311, "exalted"), L(30, "chaos"), L(5, "mystery"), L(2, "divine"), L(10, "exalted")],
+    { exalted: 1 / 311, chaos: 1 / 25.76 });
+  assert.strictEqual(divs.length, 5); // unknown currency skipped
+  const clean = cleanPrices(divs);
+  assert.ok(!clean.some((d) => d < 0.1), "10 ex bait listing dropped");
+  assert.ok(Math.abs(median(clean) - 1.0) < 0.2);
+});

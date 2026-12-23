@@ -1,0 +1,21 @@
+/* CostofExile helper — content script, runs only on costofexile.gg (and localhost for development).
+   It tells the page the helper is installed and relays messages between the page and the
+   background worker. It reads nothing from the page except messages addressed to it. */
+(() => {
+  const VERSION = chrome.runtime.getManifest().version;
+  document.documentElement.dataset.coeHelper = VERSION;
+  let port = null;
+  const connect = () => {
+    port = chrome.runtime.connect({ name: "coe" });
+    port.onMessage.addListener((m) => window.postMessage({ source: "coe-helper", ...m }, location.origin));
+    port.onDisconnect.addListener(() => { port = null; });
+  };
+  window.addEventListener("message", (e) => {
+    if (e.source !== window || e.origin !== location.origin) return;
+    const m = e.data;
+    if (!m || m.source !== "coe-page") return;
+    if (m.type === "hello") return window.postMessage({ source: "coe-helper", type: "hello", version: VERSION }, location.origin);
+    if (m.type === "price") { if (!port) connect(); port.postMessage({ type: "price", jobs: m.jobs, divValue: m.divValue }); }
+  });
+  window.postMessage({ source: "coe-helper", type: "hello", version: VERSION }, location.origin);
+})();

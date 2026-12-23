@@ -1,0 +1,66 @@
+// Runs background.js against a fake trade site: checks the search -> fetch flow, the loose
+// fallback, price cleaning, the 6 h memo, and that a 429 stops the batch.
+const { test } = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+function load(fakeFetch) {
+  let onConnect;
+  const ctx = {
+    console, setTimeout, Date, Map, Promise, JSON, Math, encodeURIComponent, Error,
+    chrome: { runtime: { onConnect: { addListener: (f) => (onConnect = f) } } },
+    fetch: fakeFetch,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../lib.js"), "utf8"), ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../background.js"), "utf8"), ctx);
+  return (msg) => new Promise((resolve) => {
+    const out = [];
+    onConnect({ name: "coe", postMessage: (m) => { out.push(m); if (m.type === "done" || m.type === "stopped") resolve(out); },
+      onMessage: { addListener: (f) => f(msg) } });
+  });
+}
+
+const headers = (o = {}) => ({ get: (k) => ({ "X-Rate-Limit-Rules": "Ip", "X-Rate-Limit-Ip": "5:10:60,15:60:300", "X-Rate-Limit-Ip-State": "1:10:0,1:60:0", ...o })[k] ?? null });
+const resp = (status, body, h) => ({ status, ok: status < 400, headers: headers(h), json: async () => body });
+const listing = (amount, currency) => ({ listing: { price: { amount, currency } } });
+
+test("strict search with few results falls back to loose, then fetches and cleans prices", async () => {
+  const calls = [];
+  const run = load(async (url, init) => {
+    calls.push([init?.method || "GET", url, init?.credentials]);
+    if (url.includes("/search/")) {
+      const q = JSON.parse(init.body);
+      return q.query.stats[0].type === "and" ? resp(200, { id: "S1", result: ["a"], total: 1 }) : resp(200, { id: "S2", result: ["a", "b", "c", "d"], total: 40 });
+    }
+    return resp(200, { result: [listing(3, "exalted"), listing(1, "divine"), listing(1.2, "divine"), listing(311, "exalted")] });
+  });
+  const job = { key: "k1", league: "L", strict: { query: { stats: [{ type: "and" }] } }, loose: { query: { stats: [{ type: "count" }] } } };
+  const out = await run({ type: "price", jobs: [job], divValue: { exalted: 1 / 311 } });
+  const r = out.find((m) => m.type === "result");
+  assert.strictEqual(r.mode, "loose");
+  assert.strictEqual(r.total, 40);
+  assert.ok(r.prices.every((p) => p > 0.5), "3 ex bait listing dropped: " + r.prices);
+  assert.ok(calls.every((c) => c[2] === "include"), "uses the player's own login cookies");
+  assert.ok(calls[2][1].includes("/fetch/a,b,c,d?query=S2"));
+});
+
+test("a 429 stops the whole batch and reports Retry-After", async () => {
+  const run = load(async () => resp(429, {}, { "Retry-After": "60" }));
+  const jobs = [1, 2, 3].map((i) => ({ key: "k" + i, league: "L", strict: { query: { stats: [] } } }));
+  const out = await run({ type: "price", jobs, divValue: {} });
+  const stop = out.find((m) => m.type === "stopped");
+  assert.strictEqual(stop.code, "rate");
+  assert.strictEqual(stop.retry, 60);
+  assert.ok(!out.some((m) => m.type === "result"));
+});
+
+test("not logged in -> clear message, no retries", async () => {
+  let n = 0;
+  const run = load(async () => { n++; return resp(403, {}); });
+  const out = await run({ type: "price", jobs: [{ key: "k", league: "L", strict: { query: { stats: [] } } }], divValue: {} });
+  assert.strictEqual(out.find((m) => m.type === "stopped").code, "login");
+  assert.strictEqual(n, 1);
+});

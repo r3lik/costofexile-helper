@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "CostofExile helper",
+  "short_name": "CostofExile",
+  "version": "0.1.0",
+  "description": "Prices your Path of Exile 2 rare items on costofexile.gg using your own trade-site login. Runs only when you click Price.",
+  "homepage_url": "https://costofexile.gg/pricing.html",
+  "host_permissions": ["https://www.pathofexile.com/api/trade2/*"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["lib.js", "background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://costofexile.gg/*", "https://www.costofexile.gg/*", "http://127.0.0.1/*", "http://localhost/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": { "id": "helper@costofexile.gg", "strict_min_version": "121.0" }
+  }
+}

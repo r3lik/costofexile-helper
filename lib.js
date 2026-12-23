@@ -1,0 +1,85 @@
+/* CostofExile helper — pure logic shared by the background worker and the tests.
+   No browser APIs here, so it can be unit-tested with node. */
+(function (root) {
+  "use strict";
+
+  /* ---------- GGG rate limits ----------
+     Every trade response carries headers like
+       X-Rate-Limit-Rules: Ip,Account
+       X-Rate-Limit-Ip: 5:10:60,15:60:300          (max hits : window seconds : penalty seconds)
+       X-Rate-Limit-Ip-State: 1:10:0,3:60:0         (hits so far : window : active penalty)
+     We stay at or under HALF of every limit, counting both our own requests and what the server
+     says this player has already used (they may be searching by hand in another tab). */
+  function parseRules(headers) {
+    const get = (k) => (headers.get ? headers.get(k) : headers[k.toLowerCase()]) || "";
+    const rules = get("X-Rate-Limit-Rules").split(",").map((s) => s.trim()).filter(Boolean);
+    const out = [];
+    for (const r of rules) {
+      const lim = get(`X-Rate-Limit-${r}`).split(",").filter(Boolean).map((t) => t.split(":").map(Number));
+      const st = get(`X-Rate-Limit-${r}-State`).split(",").filter(Boolean).map((t) => t.split(":").map(Number));
+      lim.forEach(([max, period], i) => out.push({ rule: r, max, period, used: st[i] ? st[i][0] : 0, penalty: st[i] ? st[i][2] : 0 }));
+    }
+    return out;
+  }
+
+  class RateGate {
+    constructor(defaults, now = () => Date.now()) {
+      this.limits = defaults;          // [{max, period}] until the first response tells us the real ones
+      this.sent = [];                  // timestamps (ms) of our own requests
+      this.serverUsed = new Map();     // period -> {used, at}
+      this.now = now;
+    }
+    /* ms to wait before the next request is allowed (0 = go) */
+    wait() {
+      const t = this.now();
+      let w = 0;
+      for (const { max, period } of this.limits) {
+        const cap = Math.max(1, Math.floor(max / 2));
+        const win = period * 1000;
+        const mine = this.sent.filter((s) => s > t - win);
+        const srv = this.serverUsed.get(period);
+        const srvUsed = srv && srv.at > t - win ? srv.used : 0;
+        if (Math.max(mine.length, srvUsed) >= cap) {
+          // our oldest request in the window ages out first; if the load is not ours, wait the window
+          const free = mine.length >= cap ? mine[mine.length - cap] + win - t : srv.at + win - t;
+          w = Math.max(w, free + 250);
+        }
+      }
+      return Math.max(0, w);
+    }
+    record() { this.sent.push(this.now()); this.sent = this.sent.filter((s) => s > this.now() - 3600e3); }
+    update(headers) {
+      const rules = parseRules(headers);
+      if (!rules.length) return;
+      this.limits = rules.map(({ max, period }) => ({ max, period }));
+      for (const r of rules) this.serverUsed.set(r.period, { used: r.used, at: this.now() });
+    }
+  }
+
+  /* ---------- prices ----------
+     listing.price = {amount, currency} e.g. {amount: 40, currency: "exalted"}.
+     divValue = how many Divine Orbs one unit of each currency is worth (from the site's poe.ninja data). */
+  function toDivine(listings, divValue) {
+    const out = [];
+    for (const l of listings) {
+      const p = l && l.listing && l.listing.price;
+      if (!p || !(p.amount > 0)) continue;
+      const v = p.currency === "divine" ? 1 : divValue[p.currency];
+      if (v > 0) out.push(p.amount * v);
+    }
+    return out.sort((a, b) => a - b);
+  }
+
+  /* Cheapest listings, minus suspicious bargains: anything under 40% of the cheap-end median is
+     usually a price-fixer bait listing or a mispriced item that's already gone. */
+  function cleanPrices(divs, take = 10) {
+    const cheap = divs.slice(0, take);
+    if (cheap.length < 3) return cheap;
+    const m = cheap[Math.floor(cheap.length / 2)];
+    return cheap.filter((d) => d >= 0.4 * m);
+  }
+
+  const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; };
+
+  root.CoeLib = { parseRules, RateGate, toDivine, cleanPrices, median };
+})(typeof globalThis !== "undefined" ? globalThis : this);
