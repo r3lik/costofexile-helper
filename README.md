@@ -17,7 +17,7 @@ Not affiliated with or endorsed by Grinding Gear Games.
 
 Every trade response reports GGG's limits (`X-Rate-Limit-*`). The helper stays at or under half of each
 window, counts searches you make yourself in another tab, and stops the whole batch on the first 429,
-login error or maintenance answer. Results are remembered for 6 hours, so the same item isn't searched twice.
+login error or maintenance answer. Results are remembered for 24 hours, so the same item isn't searched twice.
 
 ## Files
 

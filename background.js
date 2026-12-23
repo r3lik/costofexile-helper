@@ -10,7 +10,7 @@ const gates = {
   search: new CoeLib.RateGate([{ max: 5, period: 10 }, { max: 15, period: 60 }, { max: 30, period: 300 }]),
   fetch: new CoeLib.RateGate([{ max: 12, period: 4 }, { max: 16, period: 12 }]),
 };
-const recent = new Map(); // key|league -> {at, result}: don't search the same thing twice in 6 h
+const recent = new Map(); // key|league -> {at, result}: don't search the same thing twice in 24 h
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class Stop extends Error { constructor(code, msg, retry) { super(msg); this.code = code; this.retry = retry; } }
@@ -37,7 +37,7 @@ async function search(league, query) {
 
 async function priceOne(job, divValue) {
   const memo = recent.get(job.key + "|" + job.league);
-  if (memo && Date.now() - memo.at < 6 * 3600e3) return { ...memo.result, cached: true };
+  if (memo && Date.now() - memo.at < 24 * 3600e3) return { ...memo.result, cached: true };
   let s = await search(job.league, job.strict), mode = "strict";
   if (s.total < 5 && job.loose) { s = await search(job.league, job.loose); mode = "loose"; }
   let divs = [];
