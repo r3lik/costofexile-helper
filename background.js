@@ -50,10 +50,24 @@ async function priceOne(job, divValue) {
   return result;
 }
 
+// "Open on trade site": create the search with the player's login and open it by its id.
+// A search opened by id always shows every filter, unlike a long ?q= link.
+async function openSearch(job) {
+  const s = await search(job.league, job.strict);
+  const url = `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(job.league)}/${s.id}`;
+  await chrome.tabs.create({ url });
+  return url;
+}
+
 // The page talks to us through the content script, over a long-lived port.
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name !== "coe") return;
   port.onMessage.addListener(async (msg) => {
+    if (msg.type === "open") {
+      try { port.postMessage({ type: "opened", key: msg.job.key, url: await openSearch(msg.job) }); }
+      catch (e) { port.postMessage({ type: "open-failed", key: msg.job.key, code: e.code || "error", message: e.message }); }
+      return;
+    }
     if (msg.type !== "price") return;
     const jobs = (msg.jobs || []).slice(0, 30);
     for (let i = 0; i < jobs.length; i++) {

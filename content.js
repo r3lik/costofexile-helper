@@ -16,6 +16,7 @@
     if (!m || m.source !== "coe-page") return;
     if (m.type === "hello") return window.postMessage({ source: "coe-helper", type: "hello", version: VERSION }, location.origin);
     if (m.type === "price") { if (!port) connect(); port.postMessage({ type: "price", jobs: m.jobs, divValue: m.divValue }); }
+    if (m.type === "open") { if (!port) connect(); port.postMessage({ type: "open", job: m.job }); }
   });
   window.postMessage({ source: "coe-helper", type: "hello", version: VERSION }, location.origin);
 })();
