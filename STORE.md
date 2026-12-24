@@ -1,26 +1,21 @@
 # Store listing: CostofExile helper
 
 Everything the Chrome Web Store and Firefox Add-ons forms ask for, ready to paste.
-Upload `dist/costofexile-helper-<version>-chrome.zip` (Chrome) or `-firefox.zip` (Firefox) from `python3 scripts/build.py`.
+Shared text first, then what each store asks for on its own. Packages come from `python3 scripts/build.py`.
 
-## Basics
+## Shared (both stores)
 
 | Field | Value |
 |---|---|
 | Name | CostofExile helper |
 | Summary (132 chars max) | Prices your Path of Exile 2 rare items on costofexile.com via the official trade site, with your login. Runs only when you click Price. |
-| Category | Chrome: Tools · Firefox: Search Tools |
 | Language | English |
 | Homepage | https://costofexile.com |
 | Support URL | https://github.com/r3lik/costofexile-helper/issues |
-| Privacy policy URL | https://costofexile.com/privacy.html |
-| Icon | `icons/icon128.png` |
+| Privacy policy | https://costofexile.com/privacy.html |
 | Screenshots (1280×800) | `store/screenshot-1.png` … `screenshot-5.png` (in order) |
-| Small promo tile (440×280) | `store/promo-440x280.png` |
-| Marquee promo tile (1400×560) | `store/marquee-1400x560.png` |
-| Promo video | https://www.youtube.com/watch?v=wR8KOwDF0Cg (YouTube, from `store/promo-video.mp4`, not in git) |
 
-## Description
+### Description
 
 ```
 CostofExile (costofexile.com) shows what your Path of Exile 2 character's gear is worth at today's market prices.
@@ -44,13 +39,37 @@ Asking prices the helper finds (converted to Divine Orbs) and an item fingerprin
 Not affiliated with or endorsed by Grinding Gear Games.
 ```
 
-## Single purpose (Chrome)
+## Test instructions for reviewers (both stores)
+
+```
+1. Sign in on https://www.pathofexile.com/trade2, then open https://costofexile.com/#import
+2. Paste any Path of Exile 2 Path of Building code (Import/Export Build → Generate → Copy in Path of Building 2) or the item text of a rare item (Ctrl+C on an item in game) and click Show prices.
+3. On the character page, click "Price N items automatically". Prices appear item by item; the helper pauses between searches to respect the trade site's limits.
+A Path of Exile account (free) signed in on pathofexile.com/trade2 is required. Without it, the extension shows "Sign in on pathofexile.com/trade2, then try again."
+```
+
+## Chrome Web Store (also Brave, Edge, Opera, Vivaldi)
+
+Submit at https://chrome.google.com/webstore/devconsole (one-time US$5 registration, Google account with 2-step verification).
+
+| Field | Value |
+|---|---|
+| Package | `dist/costofexile-helper-<version>-chrome.zip` |
+| Category | Tools |
+| Store icon (128×128) | `icons/icon128.png` |
+| Small promo tile (440×280) | `store/promo-440x280.png` |
+| Marquee promo tile (1400×560) | `store/marquee-1400x560.png` |
+| Promo video | https://www.youtube.com/watch?v=wR8KOwDF0Cg (the field rejects youtu.be links; source `store/promo-video.mp4`, not in git) |
+| Official URL | leave empty until costofexile.com is verified in Google Search Console |
+| Contact email | account Settings page (not the item's tabs); must be verified before publishing |
+
+### Single purpose
 
 ```
 Price the user's Path of Exile 2 rare items on costofexile.com by running searches on the official Path of Exile trade site in the user's browser, with their own login, when they click Price.
 ```
 
-## Permission justifications (Chrome)
+### Permission justification (host permissions)
 
 | Permission | Justification |
 |---|---|
@@ -58,9 +77,9 @@ Price the user's Path of Exile 2 rare items on costofexile.com by running search
 | Content script on `costofexile.com` | Lets the costofexile.com page know the helper is installed and pass it the searches to run. It does not run on any other site. |
 | Remote code | No. All code ships in the package. |
 
-## Privacy / data usage form
+### Privacy practices tab
 
-Chrome "Data usage" tab: tick **none** of the collected-data categories except:
+Data usage: tick **none** of the collected-data categories except:
 - **Website content**: yes. Asking prices from trade-site listings (public data), sent to the CostofExile price service.
 
 Then certify:
@@ -68,18 +87,35 @@ Then certify:
 - I do not use or transfer user data for purposes unrelated to the item's single purpose ✓
 - I do not use or transfer user data to determine creditworthiness or for lending ✓
 
-Firefox `data_collection_permissions`: `none` required (the shared prices are public listing data, not user data).
+## Firefox Add-ons
 
-## Test instructions for reviewers
+Submit at https://addons.mozilla.org/developers/addon/submit/distribution (free, Mozilla account), "On this site".
+
+| Field | Value |
+|---|---|
+| Package | `dist/costofexile-helper-<version>-firefox.zip` (add-on id `helper@costofexile.com`, Firefox 121+) |
+| Platforms | Firefox for desktop only (Android untested) |
+| Source code needed? | No: the package is the readable source (no minifying or bundling) |
+| Add-on URL | `costofexile-helper` |
+| Categories | Search Tools, Other |
+| License | MIT |
+| Icon | comes from the package |
+| Promo tiles / video | none on Firefox |
+| Data collection | manifest declares `data_collection_permissions: none` (the shared prices are public listing data, not user data) |
+
+### Privacy policy (Firefox wants the text, not a link)
 
 ```
-1. Sign in on https://www.pathofexile.com/trade2, then open https://costofexile.com/#import
-2. Paste any Path of Exile 2 Path of Building code (Import/Export Build → Generate → Copy in Path of Building 2) or the item text of a rare item (Ctrl+C on an item in game) and click Appraise.
-3. On the character page, click "Price N items automatically". Prices appear item by item; the helper pauses between searches to respect the trade site's limits.
-A Path of Exile account (free) signed in on pathofexile.com/trade2 is required. Without it, the extension shows "Sign in on pathofexile.com/trade2, then try again."
+CostofExile helper does not collect personal data. It runs only when you click Price on costofexile.com. It sends searches to the official Path of Exile trade site from your browser, signed in to your own account, and never reads your pathofexile.com pages, account, stash, cookies or login.
+
+Asking prices it finds (converted to Divine Orbs) and an item fingerprint (base type, mod types and rough roll size) are sent to the CostofExile price service so other players see recent prices too. No account name, character name, IP address or login is ever shared or stored. No ads, analytics or tracking.
+
+Full policy: https://costofexile.com/privacy.html
 ```
 
-## Accounts and fees
+Notes to reviewer: paste the test instructions above.
 
-- Chrome Web Store: one-time US$5 developer registration at https://chrome.google.com/webstore/devconsole (Google account + 2-step verification). Review usually takes a few days.
-- Firefox Add-ons: free at https://addons.mozilla.org/developers/ (Firefox account).
+## Updates
+
+Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload the new zip on the existing item:
+Chrome: Package → Upload new package. Firefox: Upload New Version.
