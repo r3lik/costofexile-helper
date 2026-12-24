@@ -18,7 +18,7 @@ Upload `dist/costofexile-helper-<version>-chrome.zip` (Chrome) or `-firefox.zip`
 | Screenshots (1280×800) | `store/screenshot-1.png` … `screenshot-5.png` (in order) |
 | Small promo tile (440×280) | `store/promo-440x280.png` |
 | Marquee promo tile (1400×560) | `store/marquee-1400x560.png` |
-| Promo video | `store/promo-video.mp4` (not in git) → upload to YouTube, paste the URL |
+| Promo video | https://youtu.be/wR8KOwDF0Cg (YouTube, from `store/promo-video.mp4`, not in git) |
 
 ## Description
 
