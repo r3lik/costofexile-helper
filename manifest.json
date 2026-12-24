@@ -2,22 +2,24 @@
   "manifest_version": 3,
   "name": "CostofExile helper",
   "short_name": "CostofExile",
-  "version": "0.1.0",
-  "description": "Prices your Path of Exile 2 rare items on costofexile.com using your own trade-site login. Runs only when you click Price.",
+  "version": "0.2.0",
+  "description": "Prices your Path of Exile 2 rare items on costofexile.com with the official trade site. Runs only when you click Price.",
   "homepage_url": "https://costofexile.com/pricing.html",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "CostofExile helper",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
   "host_permissions": ["https://www.pathofexile.com/api/trade2/*"],
   "background": {
-    "service_worker": "background.js",
-    "scripts": ["lib.js", "background.js"]
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["https://costofexile.com/*", "https://www.costofexile.com/*", "http://127.0.0.1/*", "http://localhost/*"],
+      "matches": ["https://costofexile.com/*", "https://www.costofexile.com/*", "https://dev.costofexile.com/*", "http://127.0.0.1/*", "http://localhost/*"],
       "js": ["content.js"],
       "run_at": "document_start"
     }
-  ],
-  "browser_specific_settings": {
-    "gecko": { "id": "helper@costofexile.com", "strict_min_version": "121.0" }
-  }
+  ]
 }

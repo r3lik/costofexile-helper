@@ -15,11 +15,11 @@ test("parses GGG rate-limit headers (values seen live on 2026-12-23)", () => {
   assert.deepStrictEqual(r.map((x) => [x.max, x.period, x.used]), [[5, 10, 1], [15, 60, 2], [30, 300, 2], [600, 21600, 3]]);
 });
 
-test("gate allows half the limit, then waits for the window", () => {
+test("gate allows two thirds of the limit, then waits for the window", () => {
   let t = 0;
   const g = new RateGate([{ max: 5, period: 10 }], () => t);
-  for (let i = 0; i < 2; i++) { assert.strictEqual(g.wait(), 0); g.record(); t += 100; }
-  const w = g.wait(); // 2 = floor(5/2) used in the last 10 s
+  for (let i = 0; i < 3; i++) { assert.strictEqual(g.wait(), 0); g.record(); t += 100; }
+  const w = g.wait(); // 3 = floor(5*2/3) used in the last 10 s
   assert.ok(w > 9000 && w < 10500, `waited ${w}`);
   t += w;
   assert.strictEqual(g.wait(), 0);
@@ -28,7 +28,7 @@ test("gate allows half the limit, then waits for the window", () => {
 test("gate respects what the player already used in another tab", () => {
   let t = 1000;
   const g = new RateGate([{ max: 15, period: 60 }], () => t);
-  g.update(H({ "X-Rate-Limit-Rules": "Ip", "X-Rate-Limit-Ip": "15:60:300", "X-Rate-Limit-Ip-State": "8:60:0" }));
+  g.update(H({ "X-Rate-Limit-Rules": "Ip", "X-Rate-Limit-Ip": "15:60:300", "X-Rate-Limit-Ip-State": "10:60:0" }));
   assert.ok(g.wait() > 59000);
 });
 

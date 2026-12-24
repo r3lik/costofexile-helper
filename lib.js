@@ -8,7 +8,7 @@
        X-Rate-Limit-Rules: Ip,Account
        X-Rate-Limit-Ip: 5:10:60,15:60:300          (max hits : window seconds : penalty seconds)
        X-Rate-Limit-Ip-State: 1:10:0,3:60:0         (hits so far : window : active penalty)
-     We stay at or under HALF of every limit, counting both our own requests and what the server
+     We stay at or under two thirds of every limit, counting both our own requests and what the server
      says this player has already used (they may be searching by hand in another tab). */
   function parseRules(headers) {
     const get = (k) => (headers.get ? headers.get(k) : headers[k.toLowerCase()]) || "";
@@ -22,6 +22,9 @@
     return out;
   }
 
+  // Share of each GGG limit we allow ourselves (the player may be searching by hand in another tab too).
+  const SHARE = 2 / 3;
+
   class RateGate {
     constructor(defaults, now = () => Date.now()) {
       this.limits = defaults;          // [{max, period}] until the first response tells us the real ones
@@ -34,7 +37,7 @@
       const t = this.now();
       let w = 0;
       for (const { max, period } of this.limits) {
-        const cap = Math.max(1, Math.floor(max / 2));
+        const cap = Math.max(1, Math.floor(max * SHARE));
         const win = period * 1000;
         const mine = this.sent.filter((s) => s > t - win);
         const srv = this.serverUsed.get(period);

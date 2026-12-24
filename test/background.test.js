@@ -10,7 +10,7 @@ function load(fakeFetch) {
   let onConnect;
   const ctx = {
     console, setTimeout, Date, Map, Promise, JSON, Math, encodeURIComponent, Error,
-    chrome: { runtime: { onConnect: { addListener: (f) => (onConnect = f) } } },
+    chrome: { runtime: { onConnect: { addListener: (f) => (onConnect = f) }, getPlatformInfo: async () => ({}) }, tabs: { create: async () => ({}) } },
     fetch: fakeFetch,
   };
   vm.createContext(ctx);
