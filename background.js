@@ -33,7 +33,7 @@ async function call(kind, url, init) {
   const res = await fetch(url, { credentials: "include", ...init });
   g.update(res.headers);
   if (res.status === 429) throw new Stop("rate", "GGG asked us to slow down.", +(res.headers.get("Retry-After") || 60));
-  if (res.status === 401 || res.status === 403) throw new Stop("login", "The trade site refused the search. Open pathofexile.com/trade2 once (and log in if it asks), then try again.");
+  if (res.status === 401 || res.status === 403) throw new Stop("login", "Sign in on pathofexile.com/trade2, then try again.");
   if (res.status === 503) throw new Stop("down", "The trade site is unavailable (maintenance?). Try again later.");
   if (!res.ok) throw new Stop("http", `Trade site answered ${res.status}.`);
   return res.json();

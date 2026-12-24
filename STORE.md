@@ -8,7 +8,7 @@ Upload `dist/costofexile-helper-<version>-chrome.zip` (Chrome) or `-firefox.zip`
 | Field | Value |
 |---|---|
 | Name | CostofExile helper |
-| Summary (132 chars max) | Prices your Path of Exile 2 rare items on costofexile.com with the official trade site. Runs only when you click Price. |
+| Summary (132 chars max) | Prices your Path of Exile 2 rare items on costofexile.com via the official trade site, with your login. Runs only when you click Price. |
 | Category | Chrome: Tools · Firefox: Search Tools |
 | Language | English |
 | Homepage | https://costofexile.com |
@@ -23,9 +23,10 @@ Upload `dist/costofexile-helper-<version>-chrome.zip` (Chrome) or `-firefox.zip`
 ```
 CostofExile (costofexile.com) shows what your Path of Exile 2 character's gear is worth at today's market prices.
 
-Uniques, currency and gems are priced from public market data. Rare items are different: every rare is unique, and the only place to price one is the official trade site, which doesn't answer servers. This helper runs those searches from your own browser, the same searches you'd make by hand.
+Uniques, currency and gems are priced from public market data. Rare items are different: every rare is unique, and the only place to price one is the official trade site, which is only for signed-in players. This helper runs those searches in your own browser, signed in to your own account: the same searches you'd make by hand.
 
 How it works
+• Sign in on pathofexile.com/trade2.
 • Import your character on costofexile.com (Path of Building code or item text).
 • Click "Price … automatically". The helper searches the official trade site for listings like each of your rares and fills in the prices.
 • It paces itself well under the trade site's rate limits, pauses when needed, and stops if the trade site says to slow down.
@@ -44,7 +45,7 @@ Not affiliated with or endorsed by Grinding Gear Games.
 ## Single purpose (Chrome)
 
 ```
-Price the user's Path of Exile 2 rare items on costofexile.com by running searches on the official Path of Exile trade site from the user's browser when they click Price.
+Price the user's Path of Exile 2 rare items on costofexile.com by running searches on the official Path of Exile trade site in the user's browser, with their own login, when they click Price.
 ```
 
 ## Permission justifications (Chrome)
@@ -70,10 +71,10 @@ Firefox `data_collection_permissions`: `none` required (the shared prices are pu
 ## Test instructions for reviewers
 
 ```
-1. Open https://costofexile.com/#import
+1. Sign in on https://www.pathofexile.com/trade2, then open https://costofexile.com/#import
 2. Paste any Path of Exile 2 Path of Building code (Import/Export Build → Generate → Copy in Path of Building 2) or the item text of a rare item (Ctrl+C on an item in game) and click Appraise.
 3. On the character page, click "Price N items automatically". Prices appear item by item; the helper pauses between searches to respect the trade site's limits.
-No login or account is required.
+A Path of Exile account (free) signed in on pathofexile.com/trade2 is required. Without it, the extension shows "Sign in on pathofexile.com/trade2, then try again."
 ```
 
 ## Accounts and fees
