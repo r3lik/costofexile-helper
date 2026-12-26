@@ -8,7 +8,7 @@ Shared text first, then what each store asks for on its own. Packages come from 
 | Field | Value |
 |---|---|
 | Name | CostofExile.com Helper |
-| Summary (132 chars max) | Prices your Path of Exile 2 rare items on costofexile.com via the official trade site, with your login. Runs only when you price a character. |
+| Summary (132 chars max) | Prices your Path of Exile 2 rares on costofexile.com via the official trade site, with your login, when you price a character. |
 | Language | English |
 | Homepage | https://costofexile.com |
 | Support URL | https://github.com/r3lik/costofexile-helper/issues |
