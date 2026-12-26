@@ -23,6 +23,9 @@ CostofExile (costofexile.com) shows what your Path of Exile 2 character's gear i
 
 Uniques, currency and gems are priced from public market data. Rare items are different: every rare is unique, and the only place to price one is the official trade site, which is only for signed-in players. This helper runs those searches in your own browser, signed in to your own account: the same searches you'd make by hand.
 
+Why an extension?
+GGG has no public trade API: the trade site only answers signed-in players and blocks servers, so the search has to run in your own browser, with your own login. GGG's "Sign in with Path of Exile" for apps is closed to new apps right now. Once it reopens, CostofExile will use it to import your characters without a Path of Building code. That sign-in doesn't include trade searches, though, so rare prices will still come through this helper.
+
 How it works
 • Sign in on pathofexile.com/trade2.
 • Import your character on costofexile.com (Path of Building code or item text).
