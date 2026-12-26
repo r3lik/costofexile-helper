@@ -48,3 +48,14 @@ test("few listings: cheap ones are kept (real quiver search: 5c, 1, 12, 30 div)"
   assert.strictEqual(cleanPrices(divs).length, 4);
   assert.ok(cleanPrices(divs)[0] < 0.3);
 });
+
+test("listing mods arrive as objects from trade2: keep their text (real fetch shape, 2026-12-26)", () => {
+  const { compactListing } = globalThis.CoeLib || require("../lib.js");
+  const l = { listing: { price: { amount: 1, currency: "alch" } }, item: { id: "abc", baseType: "Utility Wraps", frameType: 2,
+    explicitMods: [{ description: "+128 to maximum Life", hash: "stat.explicit.stat_3299347043", mods: [] },
+                   { description: "+11% to [Resistances|Cold Resistance]", mods: [] }], fracturedMods: ["+30 to Dexterity"] } };
+  const c = compactListing(l, { alch: 0.01 });
+  assert.deepStrictEqual(c.mods.e, ["+128 to maximum Life", "+11% to [Resistances|Cold Resistance]"]);
+  assert.deepStrictEqual(c.mods.f, ["+30 to Dexterity"]);
+  assert.strictEqual(c.div, 0.01);
+});

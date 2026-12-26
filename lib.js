@@ -102,6 +102,7 @@
      prices can learn which mods matter. Keep only the item and its price: never the seller's account or character
      name, whisper text or anything else about who listed it. */
   const NUM = (v) => (typeof v === "number" && isFinite(v) ? v : undefined);
+  const modText = (m) => (typeof m === "string" ? m : m && typeof m.description === "string" ? m.description : "");
   function compactListing(l, divValue) {
     const it = l && l.item, p = l && l.listing && l.listing.price;
     if (!it) return null;
@@ -109,7 +110,9 @@
     const mods = {};
     for (const [k, src] of [["i", "implicitMods"], ["e", "explicitMods"], ["f", "fracturedMods"], ["d", "desecratedMods"],
                             ["r", "runeMods"], ["n", "enchantMods"], ["c", "craftedMods"]]) {
-      if (Array.isArray(it[src]) && it[src].length) mods[k] = it[src].map(String).slice(0, 20);
+      // trade2 sends each mod as an object ({description: "+128 to maximum Life", hash, mods: [...]}), older
+      // payloads as plain strings: String(obj) gave "[object Object]", so no listing ever scored as an upgrade
+      if (Array.isArray(it[src]) && it[src].length) mods[k] = it[src].map(modText).filter(Boolean).slice(0, 20);
     }
     const ext = {};
     for (const k of ["dps", "pdps", "edps", "ar", "ev", "es", "aps", "crit", "spirit", "block"]) {
