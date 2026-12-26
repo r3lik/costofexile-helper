@@ -34,7 +34,7 @@ How it works
 • It paces itself well under the trade site's rate limits, pauses when needed, and stops if the trade site says to slow down.
 
 What it does not do
-• It never runs on its own: it searches only when you import a character, click Price or scan for upgrades on costofexile.com.
+• It never runs on its own: it searches only when you import a character, click Price or scan for upgrades on costofexile.com, or when you've turned on "Keep prices fresh" for a character (then opening it re-prices rares older than a day).
 • It doesn't read your pathofexile.com pages, account, stash, cookies or login.
 • No ads, no analytics, no tracking.
 
@@ -75,14 +75,14 @@ Submit at https://chrome.google.com/webstore/devconsole (one-time US$5 registrat
 ### Single purpose
 
 ```
-Price the user's Path of Exile 2 gear and find better items for it on costofexile.com, by running searches on the official Path of Exile trade site in the user's browser, with their own login, when they import a character, click Price or scan for upgrades.
+Price the user's Path of Exile 2 gear and find better items for it on costofexile.com, by running searches on the official Path of Exile trade site in the user's browser, with their own login, when they import a character, click Price, scan for upgrades or have turned on "Keep prices fresh".
 ```
 
 ### Permission justification (host permissions)
 
 | Permission | Justification |
 |---|---|
-| Host permission `https://www.pathofexile.com/api/trade2/*` | The official trade site only answers searches from players' browsers. The helper calls its search and listing endpoints (and nothing else on pathofexile.com) to find listings similar to (or better than) the user's items, only after the user imports a character, clicks Price or scans for upgrades on costofexile.com. |
+| Host permission `https://www.pathofexile.com/api/trade2/*` | The official trade site only answers searches from players' browsers. The helper calls its search and listing endpoints (and nothing else on pathofexile.com) to find listings similar to (or better than) the user's items, only after the user imports a character, clicks Price, scans for upgrades or has turned on "Keep prices fresh" on costofexile.com. |
 | Content script on `costofexile.com` | Lets the costofexile.com page know the helper is installed and pass it the searches to run. It does not run on any other site. |
 | Remote code | No. All code ships in the package. |
 
@@ -115,7 +115,7 @@ Submit at https://addons.mozilla.org/developers/addon/submit/distribution (free,
 ### Privacy policy (Firefox wants the text, not a link)
 
 ```
-CostofExile.com Helper does not collect personal data. It runs only when you import a character, click Price or scan for upgrades on costofexile.com. It sends searches to the official Path of Exile trade site from your browser, signed in to your own account, and never reads your pathofexile.com pages, account, stash, cookies or login.
+CostofExile.com Helper does not collect personal data. It runs only when you import a character, click Price or scan for upgrades on costofexile.com, or opens a character you turned "Keep prices fresh" on for. It sends searches to the official Path of Exile trade site from your browser, signed in to your own account, and never reads your pathofexile.com pages, account, stash, cookies or login.
 
 Asking prices it finds (converted to Divine Orbs) and an item fingerprint (base type, mod types and rough roll size) are sent to the CostofExile price service so other players see recent prices too. The listings a search finds (each item's base, mods and asking price) are sent too, so prices can learn which mods matter. Nothing about the sellers (account, character name, whisper) leaves the helper. No account name, character name, IP address or login is ever shared or stored. No ads, analytics or tracking.
 
