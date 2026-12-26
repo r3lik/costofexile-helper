@@ -1,4 +1,4 @@
-# CostofExile helper
+# CostofExile Helper
 
 Browser extension for [costofexile.com](https://costofexile.com). It prices your Path of Exile 2 rare items
 by running trade-site searches **with your own login, in your own browser, only when you click Price**.
