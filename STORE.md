@@ -19,32 +19,42 @@ Shared text first, then what each store asks for on its own. Packages come from 
 ### Description
 
 ```
-CostofExile (costofexile.com) shows what your Path of Exile 2 character's gear is worth at today's market prices.
+See what your Path of Exile 2 character's gear is worth at today's prices, on costofexile.com.
 
-Uniques, currency and gems are priced from public market data. Rare items are different: every rare is unique, and the only place to price one is the official trade site, which is only for signed-in players. This helper runs those searches in your own browser, signed in to your own account: the same searches you'd make by hand.
+Uniques, currency and gems are priced from public market data. Rares are different: no two are alike, and the only place to price one is the official trade site, which only answers signed-in players. This helper runs those searches in your own browser, with your own login: the same searches you would make by hand, done for every item in one click.
 
-Why an extension?
-GGG has no public trade API: the trade site only answers signed-in players and blocks servers, so the search has to run in your own browser, with your own login. GGG's "Sign in with Path of Exile" for apps is closed to new apps right now. Once it reopens, CostofExile will use it to import your characters without a Path of Building code. That sign-in doesn't include trade searches, though, so rare prices will still come through this helper.
+What you get
+• A price for every rare you're wearing, from real listings of similar items.
+• A price range for valuable items: the cheapest similar listing, and what an item at least as good as yours costs.
+• A confidence rating with the reasons: how many listings match, how many sit at that price, how close they are to your item.
+• Upgrades (beta): pick a goal and a budget, and see better items for each gear slot, with what you gain and what you lose.
 
-How it works
-• Sign in on pathofexile.com/trade2.
-• Import your character on costofexile.com (Path of Building code or item text).
-• Click "Price … automatically". The helper searches the official trade site for listings like each of your rares and fills in the prices. For a valuable item it runs one more search, for items at least as good as yours, so the site can show a price range.
-• Upgrades: on a character's Upgrades tab, pick a goal (life, resistances, a defence, weapon DPS, movement speed) and a budget. The helper searches the trade site for better items for each slot and the site lists the best deals first.
-• It paces itself well under the trade site's rate limits, pauses when needed, and stops if the trade site says to slow down.
+How to use it
+1. Sign in on pathofexile.com/trade2.
+2. On costofexile.com, import your character (a Path of Building code, or an item's text copied in game).
+3. Click "Price … automatically". Prices fill in item by item.
+4. For Upgrades, switch on "Beta features" at the bottom of the site, open the Upgrades tab and click Scan.
+
+How it searches
+• One search per item. An item with hundreds of look-alikes gets one tighter search, so it isn't priced from the cheapest junk; a valuable item gets one more for the price range.
+• It stays well under the trade site's rate limits, pauses when needed, and stops if the trade site says to slow down.
 
 What it does not do
-• It never runs on its own: it searches only when you import a character, click Price or scan for upgrades on costofexile.com, or when you've turned on "Keep prices fresh" for a character (then opening it re-prices rares older than a day).
+• It never runs on its own. It searches only when you import a character, click Price or scan for upgrades, or when you have turned on "Keep prices fresh" for a character.
 • It doesn't read your pathofexile.com pages, account, stash, cookies or login.
+• It works only on costofexile.com and its testing site, beta.costofexile.com. It does nothing on any other site.
 • No ads, no analytics, no tracking.
 
 What is shared
-Asking prices the helper finds (converted to Divine Orbs) and an item fingerprint (base type + mod types + rough roll size) are sent to the CostofExile price service so other players see recent prices too. The listings a search finds (each item's base, mods and asking price) are sent too, so prices can learn which mods matter. Nothing about the sellers (account, character name, whisper) leaves the helper. No account name, character name, IP address or login is ever shared. Details: https://costofexile.com/privacy.html
+The asking prices the helper finds, with a fingerprint of the item (base type, which mods, rough roll size), go to the CostofExile price service so the next player with a similar item sees a price without searching. The listings a search finds (each item's base, mods and asking price) are sent too, so pricing can learn which mods matter. Nothing about the sellers leaves the helper, and nothing about you: no account name, character name, IP address or login. Details: https://costofexile.com/privacy
+
+Why an extension?
+The trade site has no public API and blocks servers, so a search has to come from a signed-in player's browser. That is all this helper does.
 
 Open source
-Read every line of it, or report a problem: https://github.com/r3lik/costofexile-helper
+Read every line, or report a problem: https://github.com/r3lik/costofexile-helper
 
-Not affiliated with or endorsed by Grinding Gear Games.
+Fan-made. Not affiliated with or endorsed by Grinding Gear Games.
 ```
 
 ## Test instructions for reviewers (both stores)
