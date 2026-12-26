@@ -1,0 +1,22 @@
+# Tests and a test build of the store packages on every push and pull request.
+name: test
+on:
+  push: {}
+  pull_request: {}
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm test
+      - name: Store rules (the summary is the manifest description, 132 characters at most)
+        run: python3 -c "import json; m = json.load(open('manifest.json')); assert len(m['description']) <= 132, len(m['description']); assert m['manifest_version'] == 3"
+      - name: Build both store packages
+        run: python3 scripts/build.py
