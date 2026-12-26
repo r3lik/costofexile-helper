@@ -53,6 +53,7 @@ Not affiliated with or endorsed by Grinding Gear Games.
 1. Sign in on https://www.pathofexile.com/trade2, then open https://costofexile.com/#import
 2. Paste any Path of Exile 2 Path of Building code (Import/Export Build → Generate → Copy in Path of Building 2) or the item text of a rare item (Ctrl+C on an item in game) and click Show prices.
 3. On the character page, click "Price N items automatically". Prices appear item by item; the helper pauses between searches to respect the trade site's limits.
+4. Upgrades: on the same page, open the "Upgrades" tab, pick a goal and a budget and click "Scan N slots". Better items appear per slot, ranked by gain per Divine Orb.
 A Path of Exile account (free) signed in on pathofexile.com/trade2 is required. Without it, the extension shows "Sign in on pathofexile.com/trade2, then try again."
 ```
 
@@ -74,21 +75,21 @@ Submit at https://chrome.google.com/webstore/devconsole (one-time US$5 registrat
 ### Single purpose
 
 ```
-Price the user's Path of Exile 2 rare items on costofexile.com by running searches on the official Path of Exile trade site in the user's browser, with their own login, when they click Price.
+Price the user's Path of Exile 2 gear and find better items for it on costofexile.com, by running searches on the official Path of Exile trade site in the user's browser, with their own login, when they import a character, click Price or scan for upgrades.
 ```
 
 ### Permission justification (host permissions)
 
 | Permission | Justification |
 |---|---|
-| Host permission `https://www.pathofexile.com/api/trade2/*` | The official trade site only answers searches from players' browsers. The helper calls its search and listing endpoints (and nothing else on pathofexile.com) to find listings similar to the user's items, only after the user clicks Price on costofexile.com. |
+| Host permission `https://www.pathofexile.com/api/trade2/*` | The official trade site only answers searches from players' browsers. The helper calls its search and listing endpoints (and nothing else on pathofexile.com) to find listings similar to (or better than) the user's items, only after the user imports a character, clicks Price or scans for upgrades on costofexile.com. |
 | Content script on `costofexile.com` | Lets the costofexile.com page know the helper is installed and pass it the searches to run. It does not run on any other site. |
 | Remote code | No. All code ships in the package. |
 
 ### Privacy practices tab
 
 Data usage: tick **none** of the collected-data categories except:
-- **Website content**: yes. Asking prices from trade-site listings (public data), sent to the CostofExile price service.
+- **Website content**: yes. Trade-site listings the searches find (item base, mods and asking price: public data, nothing about the seller), sent to the CostofExile price service.
 
 Then certify:
 - I do not sell or transfer user data to third parties, outside of the approved use cases ✓
@@ -114,7 +115,7 @@ Submit at https://addons.mozilla.org/developers/addon/submit/distribution (free,
 ### Privacy policy (Firefox wants the text, not a link)
 
 ```
-CostofExile.com Helper does not collect personal data. It runs only when you import a character or click Price on costofexile.com. It sends searches to the official Path of Exile trade site from your browser, signed in to your own account, and never reads your pathofexile.com pages, account, stash, cookies or login.
+CostofExile.com Helper does not collect personal data. It runs only when you import a character, click Price or scan for upgrades on costofexile.com. It sends searches to the official Path of Exile trade site from your browser, signed in to your own account, and never reads your pathofexile.com pages, account, stash, cookies or login.
 
 Asking prices it finds (converted to Divine Orbs) and an item fingerprint (base type, mod types and rough roll size) are sent to the CostofExile price service so other players see recent prices too. The listings a search finds (each item's base, mods and asking price) are sent too, so prices can learn which mods matter. Nothing about the sellers (account, character name, whisper) leaves the helper. No account name, character name, IP address or login is ever shared or stored. No ads, analytics or tracking.
 
