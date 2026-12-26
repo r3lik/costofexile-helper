@@ -35,7 +35,7 @@ test("strict search with few results falls back to loose, then fetches and clean
       const q = JSON.parse(init.body);
       return q.query.stats[0].type === "and" ? resp(200, { id: "S1", result: ["a"], total: 1 }) : resp(200, { id: "S2", result: ["a", "b", "c", "d"], total: 40 });
     }
-    return resp(200, { result: [listing(3, "exalted"), listing(1, "divine"), listing(1.2, "divine"), listing(311, "exalted")] });
+    return resp(200, { result: [listing(3, "exalted"), listing(1, "divine"), listing(1.2, "divine"), listing(311, "exalted"), listing(1.1, "divine"), listing(1.3, "divine")] });
   });
   const job = { key: "k1", league: "L", strict: { query: { stats: [{ type: "and" }] } }, loose: { query: { stats: [{ type: "count" }] } } };
   const out = await run({ type: "price", jobs: [job], divValue: { exalted: 1 / 311 } });

@@ -34,10 +34,17 @@ test("gate respects what the player already used in another tab", () => {
 
 test("converts listings to divine and drops bait prices", () => {
   const L = (amount, currency) => ({ listing: { price: { amount, currency } } });
-  const divs = toDivine([L(1, "divine"), L(311, "exalted"), L(30, "chaos"), L(5, "mystery"), L(2, "divine"), L(10, "exalted")],
-    { exalted: 1 / 311, chaos: 1 / 25.76 });
-  assert.strictEqual(divs.length, 5); // unknown currency skipped
+  const divs = toDivine([L(1, "divine"), L(311, "exalted"), L(30, "chaos"), L(5, "mystery"), L(2, "divine"), L(10, "exalted"),
+    L(1, "divine"), L(1.2, "divine")], { exalted: 1 / 311, chaos: 1 / 25.76 });
+  assert.strictEqual(divs.length, 7); // unknown currency skipped
   const clean = cleanPrices(divs);
   assert.ok(!clean.some((d) => d < 0.1), "10 ex bait listing dropped");
   assert.ok(Math.abs(median(clean) - 1.0) < 0.2);
+});
+
+test("few listings: cheap ones are kept (real quiver search: 5c, 1, 12, 30 div)", () => {
+  const L = (amount, currency) => ({ listing: { price: { amount, currency } } });
+  const divs = toDivine([L(5, "chaos"), L(1, "divine"), L(12, "divine"), L(30, "divine")], { chaos: 0.05136 });
+  assert.strictEqual(cleanPrices(divs).length, 4);
+  assert.ok(cleanPrices(divs)[0] < 0.3);
 });

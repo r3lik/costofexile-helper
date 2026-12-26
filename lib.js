@@ -84,12 +84,14 @@
     return out.sort((a, b) => a - b);
   }
 
-  /* Cheapest listings, minus suspicious bargains: anything under 40% of the cheap-end median is
-     usually a price-fixer bait listing or a mispriced item that's already gone. */
+  /* Cheapest listings, minus suspicious bargains: anything under 40% of the median of the cheapest
+     listings is usually a price-fixer bait listing or a mispriced item that's already gone.
+     Only with 6+ listings: with a handful, prices of real comparables spread wide (5c, 1, 12, 30 div for
+     one quiver) and the "bargains" are the real price, so keep everything. */
   function cleanPrices(divs, take = 10) {
     const cheap = divs.slice(0, take);
-    if (cheap.length < 3) return cheap;
-    const m = cheap[Math.floor(cheap.length / 2)];
+    if (cheap.length < 6) return cheap;
+    const m = median(cheap);
     return cheap.filter((d) => d >= 0.4 * m);
   }
 
