@@ -18,7 +18,7 @@ function load(fakeFetch) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../background.js"), "utf8"), ctx);
   return (msg) => new Promise((resolve) => {
     const out = [];
-    onConnect({ name: "coe", postMessage: (m) => { out.push(m); if (m.type === "done" || m.type === "stopped") resolve(out); },
+    onConnect({ name: "coe", postMessage: (m) => { out.push(m); if (/^(up-)?(done|stopped)$/.test(m.type)) resolve(out); },
       onMessage: { addListener: (f) => f(msg) }, onDisconnect: { addListener: () => {} } });
   });
 }
@@ -108,4 +108,29 @@ test("force re-searches an item the helper already priced today", async () => {
   const forced = await run({ type: "price", jobs: [{ ...job, force: true }], divValue: {} });
   assert.ok(!forced.find((m) => m.type === "result").cached);
   assert.strictEqual(searches, 2);
+});
+
+test("upgrade batch: one search, listings come back with mods and price but nothing about the seller", async () => {
+  const run = load(async (url) => {
+    if (url.includes("/search/")) return resp(200, { id: "U1", result: ["a", "b"], total: 2 });
+    return resp(200, { result: [
+      { id: "a", listing: { price: { amount: 2, currency: "divine" }, account: { name: "SellerName#1234", online: { league: "x" }, lastCharacterName: "Bob" }, whisper: "@Bob hi" },
+        item: { id: "item1", name: "Doom Grip", baseType: "Utility Wraps", frameType: 2, ilvl: 80, explicitMods: ["+90 to maximum Life"], extended: { es: 120, ev: 300 } } },
+      { id: "b", listing: { price: { amount: 50, currency: "exalted" }, account: { name: "Other", online: null } },
+        item: { id: "item2", name: "Grim Hold", baseType: "Utility Wraps", frameType: 2, explicitMods: ["+70 to maximum Life"], runeMods: ["+10% to Fire Resistance"] } },
+    ] });
+  });
+  const out = await run({ type: "upgrade", jobs: [{ key: "gloves", league: "Standard", query: { query: {} } }], divValue: { exalted: 0.01 } });
+  const r = out.find((m) => m.type === "up-result");
+  assert.ok(out.some((m) => m.type === "up-done"));
+  assert.equal(r.total, 2);
+  assert.equal(r.searchId, "U1");
+  assert.deepEqual(r.listings[0].mods, { e: ["+90 to maximum Life"] });
+  assert.equal(r.listings[0].div, 2);
+  assert.equal(r.listings[0].online, true);
+  assert.equal(r.listings[1].div, 0.5);
+  assert.equal(r.listings[1].online, false);
+  assert.deepEqual(r.listings[0].ext, { ev: 300, es: 120 });
+  const text = JSON.stringify(r);
+  assert.ok(!/SellerName|Bob|Other|whisper/.test(text), "no seller details leave the helper");
 });

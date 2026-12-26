@@ -97,5 +97,33 @@
 
   const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; };
 
-  root.CoeLib = { parseRules, RateGate, toDivine, cleanPrices, median };
+  /* ---------- listings ----------
+     The page shows upgrade candidates and (with the player's OK, on by default) shares what the market lists so
+     prices can learn which mods matter. Keep only the item and its price: never the seller's account or character
+     name, whisper text or anything else about who listed it. */
+  const NUM = (v) => (typeof v === "number" && isFinite(v) ? v : undefined);
+  function compactListing(l, divValue) {
+    const it = l && l.item, p = l && l.listing && l.listing.price;
+    if (!it) return null;
+    const rate = p ? (p.currency === "divine" ? 1 : divValue[p.currency]) : undefined;
+    const mods = {};
+    for (const [k, src] of [["i", "implicitMods"], ["e", "explicitMods"], ["f", "fracturedMods"], ["d", "desecratedMods"],
+                            ["r", "runeMods"], ["n", "enchantMods"], ["c", "craftedMods"]]) {
+      if (Array.isArray(it[src]) && it[src].length) mods[k] = it[src].map(String).slice(0, 20);
+    }
+    const ext = {};
+    for (const k of ["dps", "pdps", "edps", "ar", "ev", "es", "aps", "crit", "spirit", "block"]) {
+      const v = NUM(it.extended && it.extended[k]); if (v !== undefined) ext[k] = v;
+    }
+    return {
+      iid: String(it.id || "").slice(0, 80),
+      name: String(it.name || ""), base: String(it.baseType || it.typeLine || ""), frame: NUM(it.frameType),
+      ilvl: NUM(it.ilvl), corrupted: !!it.corrupted, mods, ext,
+      amount: p ? NUM(p.amount) : undefined, currency: p ? String(p.currency) : undefined,
+      div: rate > 0 && p.amount > 0 ? Math.round(p.amount * rate * 1000) / 1000 : undefined,
+      online: !!(l.listing && l.listing.account && l.listing.account.online),
+    };
+  }
+
+  root.CoeLib = { parseRules, RateGate, toDivine, cleanPrices, median, compactListing };
 })(typeof globalThis !== "undefined" ? globalThis : this);

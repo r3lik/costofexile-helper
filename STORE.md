@@ -8,7 +8,7 @@ Shared text first, then what each store asks for on its own. Packages come from 
 | Field | Value |
 |---|---|
 | Name | CostofExile.com Helper |
-| Summary (132 chars max) | Prices your Path of Exile 2 rares on costofexile.com via the official trade site, with your login, when you price a character. |
+| Summary (132 chars max) | Prices your Path of Exile 2 rares and finds gear upgrades on costofexile.com via the official trade site, with your login. |
 | Language | English |
 | Homepage | https://costofexile.com |
 | Support URL | https://github.com/r3lik/costofexile-helper/issues |
@@ -30,15 +30,16 @@ How it works
 • Sign in on pathofexile.com/trade2.
 • Import your character on costofexile.com (Path of Building code or item text).
 • Click "Price … automatically". The helper searches the official trade site for listings like each of your rares and fills in the prices.
+• Upgrades: on a character's Upgrades tab, pick a goal (life, resistances, a defence, weapon DPS, movement speed) and a budget. The helper searches the trade site for better items for each slot and the site ranks them by gain per Divine Orb.
 • It paces itself well under the trade site's rate limits, pauses when needed, and stops if the trade site says to slow down.
 
 What it does not do
-• It never runs on its own: it searches only when you import a character or click Price on costofexile.com.
+• It never runs on its own: it searches only when you import a character, click Price or scan for upgrades on costofexile.com.
 • It doesn't read your pathofexile.com pages, account, stash, cookies or login.
 • No ads, no analytics, no tracking.
 
 What is shared
-Asking prices the helper finds (converted to Divine Orbs) and an item fingerprint (base type + mod types + rough roll size) are sent to the CostofExile price service so other players see recent prices too. No account name, character name, IP address or login is ever shared. Details: https://costofexile.com/privacy.html
+Asking prices the helper finds (converted to Divine Orbs) and an item fingerprint (base type + mod types + rough roll size) are sent to the CostofExile price service so other players see recent prices too. The listings a search finds (each item's base, mods and asking price) are sent too, so prices can learn which mods matter. Nothing about the sellers (account, character name, whisper) leaves the helper. No account name, character name, IP address or login is ever shared. Details: https://costofexile.com/privacy.html
 
 Open source
 Read every line of it, or report a problem: https://github.com/r3lik/costofexile-helper
@@ -115,7 +116,7 @@ Submit at https://addons.mozilla.org/developers/addon/submit/distribution (free,
 ```
 CostofExile.com Helper does not collect personal data. It runs only when you import a character or click Price on costofexile.com. It sends searches to the official Path of Exile trade site from your browser, signed in to your own account, and never reads your pathofexile.com pages, account, stash, cookies or login.
 
-Asking prices it finds (converted to Divine Orbs) and an item fingerprint (base type, mod types and rough roll size) are sent to the CostofExile price service so other players see recent prices too. No account name, character name, IP address or login is ever shared or stored. No ads, analytics or tracking.
+Asking prices it finds (converted to Divine Orbs) and an item fingerprint (base type, mod types and rough roll size) are sent to the CostofExile price service so other players see recent prices too. The listings a search finds (each item's base, mods and asking price) are sent too, so prices can learn which mods matter. Nothing about the sellers (account, character name, whisper) leaves the helper. No account name, character name, IP address or login is ever shared or stored. No ads, analytics or tracking.
 
 Full policy: https://costofexile.com/privacy.html
 ```

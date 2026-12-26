@@ -1,6 +1,6 @@
 /* CostofExile.com Helper — background worker.
    Runs trade searches on pathofexile.com with the player's own login, one at a time, only when the
-   CostofExile page asks (which only happens when the player clicks "Price"). It never talks to any
+   CostofExile page asks (when the player imports a character, clicks "Price" or scans for upgrades). It never talks to any
    other site: results go back to the page, and the page decides what to share. */
 if (typeof importScripts === "function" && typeof CoeLib === "undefined") importScripts("lib.js");
 
@@ -76,14 +76,29 @@ async function priceOne(job, divValue) {
     if (onLog) onLog(`widest search: ${w.total} listings`);
     if (w.total > s.total) { s = w; mode = "widest"; }
   }
-  let divs = [];
+  let divs = [], listings = [];
   if (s.ids.length) {
     const r = await call("fetch", `${TRADE}/fetch/${s.ids.join(",")}?query=${s.id}`);
     divs = CoeLib.cleanPrices(CoeLib.toDivine(r.result || [], divValue));
+    listings = (r.result || []).map((x) => CoeLib.compactListing(x, divValue)).filter(Boolean);
   }
-  const result = { prices: divs, total: s.total, mode, searchId: s.id };
+  // listings: the compared items themselves (mods + price, no seller), for the page's market data
+  const result = { prices: divs, total: s.total, mode, searchId: s.id, listings };
   recent.set(job.key + "|" + job.league, { at: Date.now(), result });
   return result;
+}
+
+// "Upgrades": one search the page built (better than the equipped item for a goal, within a budget), then the
+// first 10 listings with their mods and prices, so the page can rank them.
+async function upgradeOne(job, divValue) {
+  const s = await search(job.league, job.query);
+  if (onLog) onLog(`upgrade search: ${s.total} listings`);
+  let listings = [];
+  if (s.ids.length) {
+    const r = await call("fetch", `${TRADE}/fetch/${s.ids.join(",")}?query=${s.id}`);
+    listings = (r.result || []).map((x) => CoeLib.compactListing(x, divValue)).filter(Boolean);
+  }
+  return { listings, total: s.total, searchId: s.id };
 }
 
 // "Open on trade site": create the search with the player's login and open it by its id.
@@ -106,24 +121,25 @@ chrome.runtime.onConnect.addListener((port) => {
       catch (e) { port.postMessage({ type: "open-failed", key: msg.job.key, code: e.code || "error", message: e.message }); }
       return;
     }
-    if (msg.type !== "price") return;
+    if (msg.type !== "price" && msg.type !== "upgrade") return;
+    const up = msg.type === "upgrade", P = up ? "up-" : "";   // upgrade batches answer with "up-" message types
     const jobs = (msg.jobs || []).slice(0, 30);
     let cur = 0;
     const send = (m) => { try { port.postMessage(m); } catch { /* page went away */ } };
-    onWait = (ms, until, why) => send({ type: "waiting", index: cur, seconds: Math.ceil(ms / 1000), until, why });
-    onLog = (line) => send({ type: "log", index: cur, line });
+    onWait = (ms, until, why) => send({ type: P + "waiting", index: cur, seconds: Math.ceil(ms / 1000), until, why });
+    onLog = (line) => send({ type: P + "log", index: cur, line });
     for (let i = 0; i < jobs.length; i++) {
       if (gone) return;
       cur = i;
-      send({ type: "progress", key: jobs[i].key, index: i, count: jobs.length, state: "searching" });
+      send({ type: P + "progress", key: jobs[i].key, index: i, count: jobs.length, state: "searching" });
       try {
-        const r = await priceOne(jobs[i], msg.divValue || {});
-        send({ type: "result", key: jobs[i].key, index: i, ...r });
+        const r = up ? await upgradeOne(jobs[i], msg.divValue || {}) : await priceOne(jobs[i], msg.divValue || {});
+        send({ type: P + "result", key: jobs[i].key, index: i, ...r });
       } catch (e) {
-        send({ type: "stopped", key: jobs[i].key, index: i, code: e.code || "error", message: e.message, retry: e.retry });
+        send({ type: P + "stopped", key: jobs[i].key, index: i, code: e.code || "error", message: e.message, retry: e.retry });
         return; // stop the batch: GGG said no, don't keep knocking
       }
     }
-    send({ type: "done" });
+    send({ type: P + "done" });
   });
 });
