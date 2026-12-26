@@ -77,3 +77,18 @@ test("not logged in -> clear message, no retries", async () => {
   assert.strictEqual(out.find((m) => m.type === "stopped").code, "login");
   assert.strictEqual(n, 1);
 });
+
+test("force re-searches an item the helper already priced today", async () => {
+  let searches = 0;
+  const run = load(async (url) => {
+    if (url.includes("/search/")) { searches++; return resp(200, { id: "S", result: ["a", "b", "c"], total: 30 }); }
+    return resp(200, { result: [listing(1, "divine"), listing(1.1, "divine"), listing(1.2, "divine")] });
+  });
+  const job = { key: "kf", league: "L", strict: { query: { stats: [] } } };
+  await run({ type: "price", jobs: [job], divValue: {} });
+  const again = await run({ type: "price", jobs: [job], divValue: {} });
+  assert.ok(again.find((m) => m.type === "result").cached);          // same day: memo, no new search
+  const forced = await run({ type: "price", jobs: [{ ...job, force: true }], divValue: {} });
+  assert.ok(!forced.find((m) => m.type === "result").cached);
+  assert.strictEqual(searches, 2);
+});

@@ -65,7 +65,7 @@ async function search(league, query) {
 
 async function priceOne(job, divValue) {
   const memo = recent.get(job.key + "|" + job.league);
-  if (memo && Date.now() - memo.at < 24 * 3600e3) return { ...memo.result, cached: true };
+  if (!job.force && memo && Date.now() - memo.at < 24 * 3600e3) return { ...memo.result, cached: true };   // force = re-price
   let s = await search(job.league, job.strict), mode = "strict";
   if (onLog) onLog(`search: ${s.total} listings`);
   if (s.total < 3 && job.loose) { s = await search(job.league, job.loose); mode = "loose"; if (onLog) onLog(`wider search: ${s.total} listings`); }
