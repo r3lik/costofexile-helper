@@ -63,39 +63,73 @@ async function search(league, query, keep = 10) {
   return { id: r.id, ids: (r.result || []).slice(0, keep), total: r.total || 0 };
 }
 
+// How a price is found. The page sends the searches (our API builds them) and, since 1.0.5, the numbers that
+// steer between them, so the rules can be tuned and tried out on the site without a new helper release:
+//   widenBelow  try the wider search when the main one matched fewer than this (default 3)
+//   widenMax    ...and, when the main one matched 3 or more, use it only if it matched 3 to this many
+//               (default: don't; fewer than 3 always takes the wider search, as before)
+//   tight, tightFrom, tightMin   the tighter search, from how many matches to try it, and how many it must
+//               find to be used (default 3)
+//   keep        how many of the cheapest listings to read: 10, 20 or 30 (default 10)
+//   ceil, ceilFrom   the "as good as yours" search and from what price it's worth running
+// Each number is clamped to a sane range: a page can't make the helper search more than these steps allow
+// (one item takes at most 5 searches: main, wider, tighter, widest, as-good-as-yours).
+const num = (v, dflt, lo, hi) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt);
+
 async function priceOne(job, divValue) {
   const memo = recent.get(job.key + "|" + job.league);
   if (!job.force && memo && Date.now() - memo.at < 24 * 3600e3) return { ...memo.result, cached: true };   // force = re-price
-  let s = await search(job.league, job.strict), mode = "strict";
-  // wider search, unless it is the same query (items with 3 mods)
+  const keep = num(job.keep, 10, 10, 30), widenBelow = num(job.widenBelow, 3, 3, 50), widenMax = num(job.widenMax, 0, 0, 100000);
+  const tightFrom = num(job.tightFrom, Infinity, 20, Infinity), tightMin = num(job.tightMin, 3, 1, 50);
+  let s = await search(job.league, job.strict, keep), mode = "strict";
+  const tried = { strict: s.total };          // how many each search matched: evidence for the page, no extra requests
   if (onLog) onLog(`search: ${s.total} listings`);
-  if (s.total < 3 && job.loose && JSON.stringify(job.loose) !== JSON.stringify(job.strict)) { s = await search(job.league, job.loose); mode = "loose"; if (onLog) onLog(`wider search: ${s.total} listings`); }
+  // wider search, unless it is the same query (items with 3 mods). Under 3 matches it always replaces the main
+  // search; from 3 up to widenBelow it does only when it found a usable number (the wider search contains the
+  // main one's listings, so its cheapest is never dearer).
+  if (s.total < widenBelow && job.loose && JSON.stringify(job.loose) !== JSON.stringify(job.strict)) {
+    const few = s.total < 3;
+    try {
+      const l = await search(job.league, job.loose, keep);
+      tried.loose = l.total;
+      if (onLog) onLog(`wider search: ${l.total} listings`);
+      if (few || (l.total >= 3 && l.total <= widenMax)) { s = l; mode = "loose"; }
+    } catch (e) {
+      if (few || e.code !== "http") throw e;   // an extra search the trade site refused: the main search stands
+    }
+  }
   // A deep market: the main search matched hundreds, and the cheapest of hundreds is floor junk that only looks
   // similar. When the page sends a tighter search (every mod required, at 90% of its roll) and the count from
-  // which to use it, price from that one instead, if it still finds at least 3.
-  if (mode === "strict" && job.tight && s.total >= (job.tightFrom ?? Infinity)) {
+  // which to use it, price from that one instead, if it still finds enough.
+  if (mode === "strict" && job.tight && s.total >= tightFrom) {
     try {
-      const t = await search(job.league, job.tight);
+      const t = await search(job.league, job.tight, keep);
+      tried.tight = t.total;
       if (onLog) onLog(`tighter search: ${t.total} listings`);
-      if (t.total >= 3) { s = t; mode = "tight"; }
+      if (t.total >= tightMin) { s = t; mode = "tight"; }
     } catch (e) {
       if (e.code !== "http") throw e;        // the trade site refused this one search: the main search stands
     }
   }
   // still under 3: the widest search (the item's key mod plus one strong one). A lone ask is not a price.
   if (s.total < 3 && job.widest) {
-    const w = await search(job.league, job.widest);
+    const w = await search(job.league, job.widest, keep);
+    tried.widest = w.total;
     if (onLog) onLog(`widest search: ${w.total} listings`);
     if (w.total > s.total) { s = w; mode = "widest"; }
   }
   let divs = [], listings = [];
-  if (s.ids.length) {
-    const r = await call("fetch", `${TRADE}/fetch/${s.ids.join(",")}?query=${s.id}`);
-    divs = CoeLib.cleanPrices(CoeLib.toDivine(r.result || [], divValue));
-    listings = (r.result || []).map((x) => CoeLib.compactListing(x, divValue)).filter(Boolean);
+  const got = [];
+  for (let i = 0; i < s.ids.length; i += 10) {   // the trade site hands out listings ten at a time
+    const r = await call("fetch", `${TRADE}/fetch/${s.ids.slice(i, i + 10).join(",")}?query=${s.id}`);
+    got.push(...(r.result || []));
+  }
+  if (got.length) {
+    divs = CoeLib.cleanPrices(CoeLib.toDivine(got, divValue), keep);
+    listings = got.map((x) => CoeLib.compactListing(x, divValue)).filter(Boolean);
   }
   // listings: the compared items themselves (mods + price, no seller), for the page's market data
-  const result = { prices: divs, total: s.total, mode, searchId: s.id, listings };
+  const result = { prices: divs, total: s.total, mode, searchId: s.id, listings, tried };
   // Items worth something get one more search, "as good as yours or better" (every mod at its full roll): the
   // cheapest of those is the top of the item's price range. The page says from what price it's worth a search.
   if (job.ceil && divs.length && Math.min(...divs) >= (job.ceilFrom ?? Infinity)) {

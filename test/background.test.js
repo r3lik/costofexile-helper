@@ -193,3 +193,56 @@ test("a deep market is priced from the tighter search; a shallow one, or a tight
   r = (await run({ type: "price", jobs: [{ key: "t5", league: "Standard", strict: { tag: "strict" } }], divValue: { exalted: 0.01 } })).find((m) => m.type === "result");
   assert.deepEqual(seen, ["strict"]);
 });
+
+test("1.0.5: the page steers the search steps (widen sooner, how many to read) and gets every search's count", async () => {
+  // totals per search tag; fetches answer with as many listings as ids asked for
+  const mk = (totals, refuse) => { const seen = [], fetches = []; return [seen, fetches, load(async (url, init) => {
+    if (url.includes("/search/")) { const q = JSON.parse(init.body); seen.push(q.tag);
+      if (q.tag === refuse) return resp(400, {});
+      const n = totals[q.tag] ?? 0;
+      return resp(200, { id: q.tag, result: Array.from({ length: Math.min(n, 100) }, (_, i) => q.tag + i), total: n }); }
+    const ids = url.split("/fetch/")[1].split("?")[0].split(","); fetches.push(ids.length);
+    return resp(200, { result: ids.map((id, i) => listing(id.startsWith("loose") ? 10 + i : 50 + i, "divine")) });
+  })]; };
+  const job = (k, extra) => ({ type: "price", divValue: {}, jobs: [{ key: "w" + k, league: "Standard", strict: { tag: "strict" }, loose: { tag: "loose" }, widest: { tag: "widest" }, ...extra }] });
+  const res = async (run, j) => (await run(j)).find((m) => m.type === "result");
+
+  // 5 matches: an older page (no numbers) keeps the main search, exactly as 1.0.4 did
+  let [seen, fetches, run] = mk({ strict: 5, loose: 40 });
+  let r = await res(run, job(1));
+  assert.deepEqual(seen, ["strict"]); assert.equal(r.mode, "strict"); assert.deepEqual(r.tried, { strict: 5 });
+  // widenBelow 8: the wider search is tried and used when it found 3 to widenMax
+  [seen, fetches, run] = mk({ strict: 5, loose: 40 });
+  r = await res(run, job(2, { widenBelow: 8, widenMax: 300 }));
+  assert.deepEqual(seen, ["strict", "loose"]); assert.equal(r.mode, "loose"); assert.equal(r.total, 40);
+  assert.deepEqual(r.tried, { strict: 5, loose: 40 }); assert.equal(r.prices[0], 10);
+  // ...but not when it opens a deep market, or finds too little: the main search stands (and the widest isn't run: 5 is not under 3)
+  for (const loose of [5000, 2]) {
+    [seen, fetches, run] = mk({ strict: 5, loose });
+    r = await res(run, job("3" + loose, { widenBelow: 8, widenMax: 300 }));
+    assert.deepEqual(seen, ["strict", "loose"]); assert.equal(r.mode, "strict"); assert.equal(r.total, 5); assert.deepEqual(r.tried, { strict: 5, loose });
+  }
+  // the trade site refuses the extra wider search: the main search stands and the batch goes on
+  [seen, fetches, run] = mk({ strict: 5, loose: 40 }, "loose");
+  const out = await run(job(4, { widenBelow: 8, widenMax: 300 }));
+  assert.equal(out.find((m) => m.type === "result").mode, "strict"); assert.ok(out.some((m) => m.type === "done"));
+  // under 3 the wider search always replaces the main one, with or without the numbers (as before)
+  [seen, fetches, run] = mk({ strict: 1, loose: 5000 });
+  r = await res(run, job(5, { widenBelow: 8, widenMax: 300 }));
+  assert.equal(r.mode, "loose"); assert.equal(r.total, 5000);
+  // keep 30: three reads of ten, all 30 prices returned; the default reads one page
+  [seen, fetches, run] = mk({ strict: 80 });
+  r = await res(run, job(6, { keep: 30 }));
+  assert.deepEqual(fetches, [10, 10, 10]); assert.equal(r.prices.length, 30);
+  [seen, fetches, run] = mk({ strict: 80 });
+  r = await res(run, job(7));
+  assert.deepEqual(fetches, [10]); assert.equal(r.prices.length, 10);
+  // numbers out of range are clamped: a page can't ask for 500 listings or make every item take the wider search
+  [seen, fetches, run] = mk({ strict: 80, loose: 90 });
+  r = await res(run, job(8, { keep: 500, widenBelow: 100000, widenMax: 1e9 }));
+  assert.deepEqual(fetches, [10, 10, 10]); assert.deepEqual(seen, ["strict"]);            // widenBelow is capped at 50
+  // tightMin: how many the tighter search must find
+  [seen, fetches, run] = mk({ strict: 900, tight: 5 });
+  r = await res(run, job(9, { tight: { tag: "tight" }, tightFrom: 300, tightMin: 6 }));
+  assert.equal(r.mode, "strict"); assert.deepEqual(r.tried, { strict: 900, tight: 5 });
+});

@@ -140,6 +140,29 @@ Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload t
 Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 
+## Version notes: 1.0.5
+
+Changelog (Firefox "Release notes", Chrome has no field for it):
+
+```
+1.0.5
+• Pricing: when only a handful of listings match your item, the helper can now check a wider search too, so a price no longer rests on three or four sellers' asking prices. In testing on beta.costofexile.com first.
+• The site now sends the numbers that steer a search (when to widen, when to tighten, how many listings to read), so pricing can be improved without waiting for a new helper version.
+• No new permissions. Nothing new is collected.
+```
+
+Notes to reviewer (both stores):
+
+```
+Changes since 1.0.4, all in background.js (function priceOne):
+1. The thresholds that choose between the searches the page supplies used to be constants in the helper; the page may now send them with each job: widenBelow/widenMax (when to also run the wider search it already supplies), tightFrom/tightMin (the tighter search added in 1.0.4), and keep (how many of the cheapest listings to read: 10, 20 or 30). Every value is clamped in the helper (function num), and without them the helper behaves exactly as 1.0.4.
+2. The result now includes how many listings each search matched ("tried"), which the helper already knew.
+3. Reading more than 10 listings uses the same fetch endpoint in requests of 10 ids, as the upgrade scan has done since 1.0.3.
+The searches themselves, the two endpoints (search and fetch under https://www.pathofexile.com/api/trade2/), the pauses between requests and the rate-limit handling are unchanged. One item takes at most five searches (four before): main, wider, tighter, widest, "as good as yours". No new permissions, hosts or data.
+
+To test: follow the test instructions unchanged.
+```
+
 ## Version notes: 1.0.4
 
 1.0.3 was built but never uploaded to the stores; 1.0.4 includes everything in it.
