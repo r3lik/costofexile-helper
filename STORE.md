@@ -30,7 +30,7 @@ How it works
 • Sign in on pathofexile.com/trade2.
 • Import your character on costofexile.com (Path of Building code or item text).
 • Click "Price … automatically". The helper searches the official trade site for listings like each of your rares and fills in the prices.
-• Upgrades: on a character's Upgrades tab, pick a goal (life, resistances, a defence, weapon DPS, movement speed) and a budget. The helper searches the trade site for better items for each slot and the site ranks them by gain per Divine Orb.
+• Upgrades: on a character's Upgrades tab, pick a goal (life, resistances, a defence, weapon DPS, movement speed) and a budget. The helper searches the trade site for better items for each slot and the site lists the best deals first.
 • It paces itself well under the trade site's rate limits, pauses when needed, and stops if the trade site says to slow down.
 
 What it does not do
@@ -53,7 +53,7 @@ Not affiliated with or endorsed by Grinding Gear Games.
 1. Sign in on https://www.pathofexile.com/trade2, then open https://costofexile.com/#import
 2. Paste any Path of Exile 2 Path of Building code (Import/Export Build → Generate → Copy in Path of Building 2) or the item text of a rare item (Ctrl+C on an item in game) and click Show prices.
 3. On the character page, click "Price N items automatically". Prices appear item by item; the helper pauses between searches to respect the trade site's limits.
-4. Upgrades: on the same page, open the "Upgrades" tab, pick a goal and a budget and click "Scan N slots". Better items appear per slot, ranked by gain per Divine Orb.
+4. Upgrades: on the same page, open the "Upgrades" tab, pick a goal and a budget and click "Scan N slots". Better items appear per slot, best deals first.
 A Path of Exile account (free) signed in on pathofexile.com/trade2 is required. Without it, the extension shows "Sign in on pathofexile.com/trade2, then try again."
 ```
 
