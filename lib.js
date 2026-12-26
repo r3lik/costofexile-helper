@@ -1,4 +1,4 @@
-/* CostofExile Helper — pure logic shared by the background worker and the tests.
+/* CostofExile.com Helper — pure logic shared by the background worker and the tests.
    No browser APIs here, so it can be unit-tested with node. */
 (function (root) {
   "use strict";

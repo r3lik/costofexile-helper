@@ -1,4 +1,4 @@
-# Store listing: CostofExile Helper
+# Store listing: CostofExile.com Helper
 
 Everything the Chrome Web Store and Firefox Add-ons forms ask for, ready to paste.
 Shared text first, then what each store asks for on its own. Packages come from `python3 scripts/build.py`.
@@ -7,7 +7,7 @@ Shared text first, then what each store asks for on its own. Packages come from 
 
 | Field | Value |
 |---|---|
-| Name | CostofExile Helper |
+| Name | CostofExile.com Helper |
 | Summary (132 chars max) | Prices your Path of Exile 2 rare items on costofexile.com via the official trade site, with your login. Runs only when you click Price. |
 | Language | English |
 | Homepage | https://costofexile.com |
@@ -106,7 +106,7 @@ Submit at https://addons.mozilla.org/developers/addon/submit/distribution (free,
 ### Privacy policy (Firefox wants the text, not a link)
 
 ```
-CostofExile Helper does not collect personal data. It runs only when you click Price on costofexile.com. It sends searches to the official Path of Exile trade site from your browser, signed in to your own account, and never reads your pathofexile.com pages, account, stash, cookies or login.
+CostofExile.com Helper does not collect personal data. It runs only when you click Price on costofexile.com. It sends searches to the official Path of Exile trade site from your browser, signed in to your own account, and never reads your pathofexile.com pages, account, stash, cookies or login.
 
 Asking prices it finds (converted to Divine Orbs) and an item fingerprint (base type, mod types and rough roll size) are sent to the CostofExile price service so other players see recent prices too. No account name, character name, IP address or login is ever shared or stored. No ads, analytics or tracking.
 

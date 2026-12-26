@@ -1,4 +1,4 @@
-/* CostofExile Helper — background worker.
+/* CostofExile.com Helper — background worker.
    Runs trade searches on pathofexile.com with the player's own login, one at a time, only when the
    CostofExile page asks (which only happens when the player clicks "Price"). It never talks to any
    other site: results go back to the page, and the page decides what to share. */
