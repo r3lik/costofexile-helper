@@ -17,7 +17,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://costofexile.com/*", "https://www.costofexile.com/*", "https://dev.costofexile.com/*", "http://127.0.0.1/*", "http://localhost/*"],
+      "matches": ["https://costofexile.com/*", "https://www.costofexile.com/*", "https://beta.costofexile.com/*", "https://dev.costofexile.com/*", "http://127.0.0.1/*", "http://localhost/*"],
       "js": ["content.js"],
       "run_at": "document_start"
     }

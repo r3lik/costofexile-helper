@@ -83,7 +83,7 @@ Price the user's Path of Exile 2 gear and find better items for it on costofexil
 | Permission | Justification |
 |---|---|
 | Host permission `https://www.pathofexile.com/api/trade2/*` | The official trade site only answers searches from players' browsers. The helper calls its search and listing endpoints (and nothing else on pathofexile.com) to find listings similar to (or better than) the user's items, only after the user imports a character, clicks Price, scans for upgrades or has turned on "Keep prices fresh" on costofexile.com. |
-| Content script on `costofexile.com` | Lets the costofexile.com page know the helper is installed and pass it the searches to run. It does not run on any other site. |
+| Content script on `costofexile.com` (and its testing copies `beta.costofexile.com` and `dev.costofexile.com`) | Lets the costofexile.com page know the helper is installed and pass it the searches to run. It does not run on any other site. |
 | Remote code | No. All code ships in the package. |
 
 ### Privacy practices tab
@@ -138,7 +138,8 @@ Changelog (Firefox "Release notes", Chrome has no field for it):
 1.0.3
 • Upgrades: reads up to 30 listings per gear slot instead of 10, so there is more to choose from. Still one search per slot.
 • Pricing: a rare worth half a divine or more gets one extra search, for items at least as good as yours, so the site can show a price range instead of a single number.
-• No new permissions. Nothing new is collected.
+• Also works on beta.costofexile.com, where new features are tested before they reach the main site.
+• Nothing new is collected.
 ```
 
 Notes to reviewer (both stores):
@@ -147,7 +148,8 @@ Notes to reviewer (both stores):
 Changes since 1.0.2, all in background.js:
 1. Upgrade scans fetch up to 30 listings per search instead of 10. It is the same single search request; the listings are read in three requests of 10 ids each, which is how the trade site's own page loads them.
 2. After pricing a rare item whose cheapest listing is 0.5 Divine Orbs or more, the helper runs one additional search supplied by the page ("as good as yours or better") and returns its asking prices. Cheaper items get no extra search. If the trade site refuses that search, the first price stands.
-Both use the same two endpoints as before (search and fetch under https://www.pathofexile.com/api/trade2/) and the same pauses between requests. No new permissions, hosts, or data: the extra search returns the same listing fields (item base, mods, asking price; nothing about the seller).
+3. The content script now also matches https://beta.costofexile.com/* (our public testing copy of the same site). It is the same script doing the same thing: telling the page the helper is installed and passing it searches to run.
+Both search changes use the same two endpoints as before (search and fetch under https://www.pathofexile.com/api/trade2/) and the same pauses between requests. No new host permissions and no new data: the extra search returns the same listing fields (item base, mods, asking price; nothing about the seller).
 
 To test: follow the test instructions unchanged. For change 2, price a character with at least one rare worth 0.5 div or more, then click that item: its page shows "Price range" or "Nothing at least as good is for sale right now".
 ```
