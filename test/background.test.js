@@ -47,6 +47,23 @@ test("strict search with few results falls back to loose, then fetches and clean
   assert.ok(calls[2][1].includes("/fetch/a,b,c,d?query=S2"));
 });
 
+test("still under 3 after the wider search: the widest search prices it (one 45 div ask is not a price)", async () => {
+  const run = load(async (url, init) => {
+    if (url.includes("/search/")) {
+      const t = JSON.parse(init.body).query.stats[0].type;
+      return t === "and" ? resp(200, { id: "S1", result: [], total: 0 }) : t === "count" ? resp(200, { id: "S2", result: ["a"], total: 1 })
+        : resp(200, { id: "S3", result: ["a", "b", "c", "d", "e", "f"], total: 25 });
+    }
+    return resp(200, { result: [listing(2, "divine"), listing(2, "divine"), listing(3, "divine"), listing(3, "divine"), listing(4, "divine"), listing(5, "divine")] });
+  });
+  const job = { key: "kw", league: "L", strict: { query: { stats: [{ type: "and" }] } }, loose: { query: { stats: [{ type: "count" }] } },
+    widest: { query: { stats: [{ type: "widest" }] } } };
+  const r = (await run({ type: "price", jobs: [job], divValue: {} })).find((m) => m.type === "result");
+  assert.strictEqual(r.mode, "widest");
+  assert.strictEqual(r.total, 25);
+  assert.strictEqual(r.searchId, "S3");
+});
+
 test("a 429 waits out GGG's penalty once, then stops the batch if it repeats", async () => {
   let n = 0;
   const run = load(async () => { n++; return resp(429, {}, { "Retry-After": "1" }); });
