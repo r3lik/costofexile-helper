@@ -70,6 +70,18 @@ async function priceOne(job, divValue) {
   // wider search, unless it is the same query (items with 3 mods)
   if (onLog) onLog(`search: ${s.total} listings`);
   if (s.total < 3 && job.loose && JSON.stringify(job.loose) !== JSON.stringify(job.strict)) { s = await search(job.league, job.loose); mode = "loose"; if (onLog) onLog(`wider search: ${s.total} listings`); }
+  // A deep market: the main search matched hundreds, and the cheapest of hundreds is floor junk that only looks
+  // similar. When the page sends a tighter search (every mod required, at 90% of its roll) and the count from
+  // which to use it, price from that one instead, if it still finds at least 3.
+  if (mode === "strict" && job.tight && s.total >= (job.tightFrom ?? Infinity)) {
+    try {
+      const t = await search(job.league, job.tight);
+      if (onLog) onLog(`tighter search: ${t.total} listings`);
+      if (t.total >= 3) { s = t; mode = "tight"; }
+    } catch (e) {
+      if (e.code !== "http") throw e;        // the trade site refused this one search: the main search stands
+    }
+  }
   // still under 3: the widest search (the item's key mod plus one strong one). A lone ask is not a price.
   if (s.total < 3 && job.widest) {
     const w = await search(job.league, job.widest);

@@ -130,14 +130,17 @@ Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload t
 Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 
-## Version notes: 1.0.3
+## Version notes: 1.0.4
+
+1.0.3 was built but never uploaded to the stores; 1.0.4 includes everything in it.
 
 Changelog (Firefox "Release notes", Chrome has no field for it):
 
 ```
-1.0.3
+1.0.4
 • Upgrades: reads up to 30 listings per gear slot instead of 10, so there is more to choose from. Still one search per slot.
 • Pricing: a rare worth half a divine or more gets one extra search, for items at least as good as yours, so the site can show a price range instead of a single number.
+• Pricing: when hundreds of listings look like your item, one tighter search (every mod, at 90% of your rolls) is used instead, so common-looking items stop being priced from the cheapest junk. In testing on beta.costofexile.com first.
 • Also works on beta.costofexile.com, where new features are tested before they reach the main site.
 • Nothing new is collected.
 ```
@@ -145,11 +148,12 @@ Changelog (Firefox "Release notes", Chrome has no field for it):
 Notes to reviewer (both stores):
 
 ```
-Changes since 1.0.2, all in background.js:
+Changes since 1.0.2 (the last version submitted), all in background.js except item 4:
 1. Upgrade scans fetch up to 30 listings per search instead of 10. It is the same single search request; the listings are read in three requests of 10 ids each, which is how the trade site's own page loads them.
-2. After pricing a rare item whose cheapest listing is 0.5 Divine Orbs or more, the helper runs one additional search supplied by the page ("as good as yours or better") and returns its asking prices. Cheaper items get no extra search. If the trade site refuses that search, the first price stands.
-3. The content script now also matches https://beta.costofexile.com/* (our public testing copy of the same site). It is the same script doing the same thing: telling the page the helper is installed and passing it searches to run.
-Both search changes use the same two endpoints as before (search and fetch under https://www.pathofexile.com/api/trade2/) and the same pauses between requests. No new host permissions and no new data: the extra search returns the same listing fields (item base, mods, asking price; nothing about the seller).
+2. After pricing a rare item whose cheapest listing is 0.5 Divine Orbs or more, the helper runs one additional search supplied by the page ("as good as yours or better") and returns its asking prices. Cheaper items get no extra search.
+3. When the first search for an item matches 300 or more listings and the page supplied a tighter search (every mod required), the helper runs that one search and prices from it if it finds at least 3 listings.
+4. The content script now also matches https://beta.costofexile.com/* (our public testing copy of the same site). It is the same script doing the same thing: telling the page the helper is installed and passing it searches to run.
+If the trade site refuses one of the extra searches (2 or 3), the first result stands. All searches use the same two endpoints as before (search and fetch under https://www.pathofexile.com/api/trade2/) and the same pauses between requests. No new host permissions and no new data: the extra searches return the same listing fields (item base, mods, asking price; nothing about the seller).
 
-To test: follow the test instructions unchanged. For change 2, price a character with at least one rare worth 0.5 div or more, then click that item: its page shows "Price range" or "Nothing at least as good is for sale right now".
+To test: follow the test instructions unchanged. Upgrades is behind "Beta features" (the switch at the bottom of every page on costofexile.com). For change 2, price a character with at least one rare worth 0.5 div or more, then click that item: its page shows "Price range" or "Nothing at least as good is for sale right now".
 ```
