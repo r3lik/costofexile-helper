@@ -50,6 +50,17 @@
       }
       return Math.max(0, w);
     }
+    /* the limit that's holding us back right now, for the page ("15 searches per 60 s") */
+    binding() {
+      const t = this.now();
+      for (const { max, period } of this.limits) {
+        const cap = Math.max(1, Math.floor(max * SHARE)), win = period * 1000;
+        const mine = this.sent.filter((s) => s > t - win).length, srv = this.serverUsed.get(period);
+        const used = Math.max(mine, srv && srv.at > t - win ? srv.used : 0);
+        if (used >= cap) return { max, period, cap, used };
+      }
+      return null;
+    }
     record() { this.sent.push(this.now()); this.sent = this.sent.filter((s) => s > this.now() - 3600e3); }
     update(headers) {
       const rules = parseRules(headers);

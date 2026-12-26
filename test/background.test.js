@@ -9,7 +9,7 @@ const vm = require("node:vm");
 function load(fakeFetch) {
   let onConnect;
   const ctx = {
-    console, setTimeout, Date, Map, Promise, JSON, Math, encodeURIComponent, Error,
+    console, setTimeout, Date, Map, Promise, JSON, Math, encodeURIComponent, Error, AbortSignal,
     chrome: { runtime: { onConnect: { addListener: (f) => (onConnect = f) }, getPlatformInfo: async () => ({}) }, tabs: { create: async () => ({}) } },
     fetch: fakeFetch,
   };
@@ -19,7 +19,7 @@ function load(fakeFetch) {
   return (msg) => new Promise((resolve) => {
     const out = [];
     onConnect({ name: "coe", postMessage: (m) => { out.push(m); if (m.type === "done" || m.type === "stopped") resolve(out); },
-      onMessage: { addListener: (f) => f(msg) } });
+      onMessage: { addListener: (f) => f(msg) }, onDisconnect: { addListener: () => {} } });
   });
 }
 
@@ -47,14 +47,27 @@ test("strict search with few results falls back to loose, then fetches and clean
   assert.ok(calls[2][1].includes("/fetch/a,b,c,d?query=S2"));
 });
 
-test("a 429 stops the whole batch and reports Retry-After", async () => {
-  const run = load(async () => resp(429, {}, { "Retry-After": "60" }));
+test("a 429 waits out GGG's penalty once, then stops the batch if it repeats", async () => {
+  let n = 0;
+  const run = load(async () => { n++; return resp(429, {}, { "Retry-After": "1" }); });
   const jobs = [1, 2, 3].map((i) => ({ key: "k" + i, league: "L", strict: { query: { stats: [] } } }));
   const out = await run({ type: "price", jobs, divValue: {} });
   const stop = out.find((m) => m.type === "stopped");
   assert.strictEqual(stop.code, "rate");
-  assert.strictEqual(stop.retry, 60);
+  assert.strictEqual(stop.retry, 1);
+  assert.strictEqual(n, 2);                                     // one retry after the penalty, no more
+  assert.ok(out.some((m) => m.type === "waiting" && m.why && m.why.penalty === 1));
   assert.ok(!out.some((m) => m.type === "result"));
+});
+
+test("a request that never answers is retried once, then the batch stops with a clear message", async () => {
+  let n = 0;
+  const run = load(async () => { n++; const e = new Error("timeout"); e.name = "TimeoutError"; throw e; });
+  const out = await run({ type: "price", jobs: [{ key: "t1", league: "L", strict: { query: { stats: [] } } }], divValue: {} });
+  const stop = out.find((m) => m.type === "stopped");
+  assert.strictEqual(stop.code, "network");
+  assert.strictEqual(n, 2);
+  assert.ok(out.some((m) => m.type === "log" && /retrying/.test(m.line)));
 });
 
 test("not logged in -> clear message, no retries", async () => {

@@ -11,28 +11,45 @@ const gates = {
   fetch: new CoeLib.RateGate([{ max: 12, period: 4 }, { max: 16, period: 12 }]),
 };
 const recent = new Map(); // key|league -> {at, result}: don't search the same thing twice in 24 h
-// Chrome stops an idle extension service worker after ~30 s, even mid-wait. Waiting in 20 s steps with an
-// extension API call in between keeps it alive while we sit out GGG's rate limit.
-const sleep = async (ms, onWait) => {
-  while (ms > 0) {
-    const step = Math.min(ms, 20000);
-    if (onWait) onWait(ms);
-    await new Promise((r) => setTimeout(r, step));
+// Chrome stops an idle extension service worker after ~30 s, even mid-wait. Waiting in 5 s steps with an
+// extension API call in between keeps it alive while we sit out GGG's rate limit, and each step tells the
+// page we're still here (it shows a countdown and notices if we go quiet).
+const sleep = async (ms, onWait, why) => {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (onWait) onWait(until - Date.now(), until, why);
+    await new Promise((r) => setTimeout(r, Math.min(until - Date.now(), 5000)));
     await chrome.runtime.getPlatformInfo();
-    ms -= step;
   }
 };
 
 class Stop extends Error { constructor(code, msg, retry) { super(msg); this.code = code; this.retry = retry; } }
 
 let onWait = null; // set per batch: tells the page we're waiting for GGG's rate limit
-async function call(kind, url, init) {
+let onLog = null;  // set per batch: one line per request for the page's details list
+async function call(kind, url, init, attempt = 1) {
   const g = gates[kind];
-  for (let w = g.wait(); w > 0; w = g.wait()) await sleep(w, onWait);
+  for (let w = g.wait(); w > 0; w = g.wait()) await sleep(w, onWait, { kind, limit: g.binding() });
   g.record();
-  const res = await fetch(url, { credentials: "include", ...init });
+  let res;
+  try {
+    res = await fetch(url, { credentials: "include", ...init, signal: AbortSignal.timeout(20000) });
+  } catch (e) {        // network drop or no answer in 20 s: one more try, then give up on this batch
+    if (onLog) onLog(`${kind}: no answer from the trade site (${e.name})${attempt < 2 ? ", retrying" : ""}`);
+    if (attempt < 2) return call(kind, url, init, attempt + 1);
+    throw new Stop("network", "The trade site didn't answer. Check your connection and try again.");
+  }
   g.update(res.headers);
-  if (res.status === 429) throw new Stop("rate", "GGG asked us to slow down.", +(res.headers.get("Retry-After") || 60));
+  if (onLog) onLog(`${kind}: HTTP ${res.status}`);
+  if (res.status === 429) {   // GGG says slow down: sit out its penalty once, then stop if it says it again
+    const retry = +(res.headers.get("Retry-After") || 60);
+    if (attempt < 2 && retry <= 600) {
+      if (onLog) onLog(`GGG asked us to wait ${retry} s; waiting, then retrying`);
+      await sleep(retry * 1000 + 500, onWait, { kind, penalty: retry });
+      return call(kind, url, init, attempt + 1);
+    }
+    throw new Stop("rate", "GGG asked us to slow down.", retry);
+  }
   if (res.status === 401 || res.status === 403) throw new Stop("login", "Sign in on pathofexile.com/trade2, then try again.");
   if (res.status === 503) throw new Stop("down", "The trade site is unavailable (maintenance?). Try again later.");
   if (!res.ok) throw new Stop("http", `Trade site answered ${res.status}.`);
@@ -50,7 +67,8 @@ async function priceOne(job, divValue) {
   const memo = recent.get(job.key + "|" + job.league);
   if (memo && Date.now() - memo.at < 24 * 3600e3) return { ...memo.result, cached: true };
   let s = await search(job.league, job.strict), mode = "strict";
-  if (s.total < 3 && job.loose) { s = await search(job.league, job.loose); mode = "loose"; }
+  if (onLog) onLog(`search: ${s.total} listings`);
+  if (s.total < 3 && job.loose) { s = await search(job.league, job.loose); mode = "loose"; if (onLog) onLog(`wider search: ${s.total} listings`); }
   let divs = [];
   if (s.ids.length) {
     const r = await call("fetch", `${TRADE}/fetch/${s.ids.join(",")}?query=${s.id}`);
@@ -73,6 +91,8 @@ async function openSearch(job) {
 // The page talks to us through the content script, over a long-lived port.
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name !== "coe") return;
+  let gone = false;                         // page closed or the player pressed Stop: end the batch
+  port.onDisconnect.addListener(() => { gone = true; });
   port.onMessage.addListener(async (msg) => {
     if (msg.type === "open") {
       try { port.postMessage({ type: "opened", key: msg.job.key, url: await openSearch(msg.job) }); }
@@ -82,18 +102,21 @@ chrome.runtime.onConnect.addListener((port) => {
     if (msg.type !== "price") return;
     const jobs = (msg.jobs || []).slice(0, 30);
     let cur = 0;
-    onWait = (ms) => port.postMessage({ type: "waiting", index: cur, seconds: Math.ceil(ms / 1000) });
+    const send = (m) => { try { port.postMessage(m); } catch { /* page went away */ } };
+    onWait = (ms, until, why) => send({ type: "waiting", index: cur, seconds: Math.ceil(ms / 1000), until, why });
+    onLog = (line) => send({ type: "log", index: cur, line });
     for (let i = 0; i < jobs.length; i++) {
+      if (gone) return;
       cur = i;
-      port.postMessage({ type: "progress", key: jobs[i].key, index: i, count: jobs.length, state: "searching" });
+      send({ type: "progress", key: jobs[i].key, index: i, count: jobs.length, state: "searching" });
       try {
         const r = await priceOne(jobs[i], msg.divValue || {});
-        port.postMessage({ type: "result", key: jobs[i].key, index: i, ...r });
+        send({ type: "result", key: jobs[i].key, index: i, ...r });
       } catch (e) {
-        port.postMessage({ type: "stopped", key: jobs[i].key, index: i, code: e.code || "error", message: e.message, retry: e.retry });
+        send({ type: "stopped", key: jobs[i].key, index: i, code: e.code || "error", message: e.message, retry: e.retry });
         return; // stop the batch: GGG said no, don't keep knocking
       }
     }
-    port.postMessage({ type: "done" });
+    send({ type: "done" });
   });
 });

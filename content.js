@@ -8,7 +8,8 @@
   const connect = () => {
     port = chrome.runtime.connect({ name: "coe" });
     port.onMessage.addListener((m) => window.postMessage({ source: "coe-helper", ...m }, location.origin));
-    port.onDisconnect.addListener(() => { port = null; });
+    // the background worker stopped (browser killed it, extension reloaded): tell the page instead of going silent
+    port.onDisconnect.addListener(() => { port = null; window.postMessage({ source: "coe-helper", type: "disconnected" }, location.origin); });
   };
   window.addEventListener("message", (e) => {
     if (e.source !== window || e.origin !== location.origin) return;
@@ -16,6 +17,7 @@
     if (!m || m.source !== "coe-page") return;
     if (m.type === "hello") return window.postMessage({ source: "coe-helper", type: "hello", version: VERSION }, location.origin);
     if (m.type === "price") { if (!port) connect(); port.postMessage({ type: "price", jobs: m.jobs, divValue: m.divValue }); }
+    if (m.type === "stop") { if (port) { port.disconnect(); port = null; } window.postMessage({ source: "coe-helper", type: "stopped", code: "user", message: "Stopped." }, location.origin); }
     if (m.type === "open") { if (!port) connect(); port.postMessage({ type: "open", job: m.job }); }
   });
   window.postMessage({ source: "coe-helper", type: "hello", version: VERSION }, location.origin);
