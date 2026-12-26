@@ -67,8 +67,9 @@ async function priceOne(job, divValue) {
   const memo = recent.get(job.key + "|" + job.league);
   if (!job.force && memo && Date.now() - memo.at < 24 * 3600e3) return { ...memo.result, cached: true };   // force = re-price
   let s = await search(job.league, job.strict), mode = "strict";
+  // wider search, unless it is the same query (items with 3 mods)
   if (onLog) onLog(`search: ${s.total} listings`);
-  if (s.total < 3 && job.loose && JSON.stringify(job.loose) !== JSON.stringify(job.strict)) {   // same query with 3 mods: skip s = await search(job.league, job.loose); mode = "loose"; if (onLog) onLog(`wider search: ${s.total} listings`); }
+  if (s.total < 3 && job.loose && JSON.stringify(job.loose) !== JSON.stringify(job.strict)) { s = await search(job.league, job.loose); mode = "loose"; if (onLog) onLog(`wider search: ${s.total} listings`); }
   // still under 3: the widest search (the item's key mod plus one strong one). A lone ask is not a price.
   if (s.total < 3 && job.widest) {
     const w = await search(job.league, job.widest);
