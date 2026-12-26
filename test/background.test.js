@@ -134,3 +134,36 @@ test("upgrade batch: one search, listings come back with mods and price but noth
   const text = JSON.stringify(r);
   assert.ok(!/SellerName|Bob|Other|whisper/.test(text), "no seller details leave the helper");
 });
+
+test("upgrade search reads up to 30 listings, ten per request", async () => {
+  const fetched = [];
+  const run = load(async (url) => {
+    if (url.includes("/search/")) return resp(200, { id: "U2", result: Array.from({ length: 45 }, (_, i) => "id" + i), total: 45 });
+    const ids = url.split("/fetch/")[1].split("?")[0].split(","); fetched.push(ids.length);
+    return resp(200, { result: ids.map((id) => ({ id, listing: { price: { amount: 1, currency: "divine" } }, item: { id, baseType: "Utility Wraps", frameType: 2, explicitMods: [{ description: "+90 to maximum [Life]" }] } })) });
+  });
+  const out = await run({ type: "upgrade", jobs: [{ key: "gloves", league: "Standard", query: { query: {} } }], divValue: {} });
+  assert.deepEqual(fetched, [10, 10, 10]);
+  assert.equal(out.find((m) => m.type === "up-result").listings.length, 30);
+});
+
+test("a valuable item gets the as-good-as-yours search; a cheap one doesn't; a refused one keeps its price", async () => {
+  const mk = (ceilStatus) => { const seen = []; return [seen, load(async (url, init) => {
+    if (url.includes("/search/")) { const q = JSON.parse(init.body); seen.push(q.tag);
+      if (q.tag === "ceil" && ceilStatus !== 200) return resp(ceilStatus, {});
+      return resp(200, { id: q.tag, result: ["a", "b", "c"], total: q.tag === "ceil" ? 3 : 40 }); }
+    return resp(200, { result: url.includes("query=ceil") ? [listing(4, "divine"), listing(6, "divine"), listing(9, "divine")] : [listing(1, "divine"), listing(1.2, "divine"), listing(2, "divine")] });
+  })]; };
+  const job = (from) => ({ type: "price", jobs: [{ key: "k" + from, league: "Standard", strict: { tag: "strict" }, ceil: { tag: "ceil" }, ceilFrom: from }], divValue: {} });
+  let [seen, run] = mk(200);
+  let r = (await run(job(0.5))).find((m) => m.type === "result");
+  assert.deepEqual(seen, ["strict", "ceil"]);
+  assert.deepEqual(r.ceil, { prices: [4, 6, 9], total: 3, searchId: "ceil" });
+  assert.deepEqual(r.prices, [1, 1.2, 2]);
+  [seen, run] = mk(200);
+  r = (await run(job(5))).find((m) => m.type === "result");            // cheapest is 1 div, under the 5 div bar
+  assert.deepEqual(seen, ["strict"]); assert.equal(r.ceil, undefined);
+  [seen, run] = mk(400);
+  const out = await run(job(0.5));
+  assert.ok(out.some((m) => m.type === "done")); assert.equal(out.find((m) => m.type === "result").ceil, undefined);
+});

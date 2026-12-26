@@ -29,7 +29,7 @@ GGG has no public trade API: the trade site only answers signed-in players and b
 How it works
 • Sign in on pathofexile.com/trade2.
 • Import your character on costofexile.com (Path of Building code or item text).
-• Click "Price … automatically". The helper searches the official trade site for listings like each of your rares and fills in the prices.
+• Click "Price … automatically". The helper searches the official trade site for listings like each of your rares and fills in the prices. For a valuable item it runs one more search, for items at least as good as yours, so the site can show a price range.
 • Upgrades: on a character's Upgrades tab, pick a goal (life, resistances, a defence, weapon DPS, movement speed) and a budget. The helper searches the trade site for better items for each slot and the site lists the best deals first.
 • It paces itself well under the trade site's rate limits, pauses when needed, and stops if the trade site says to slow down.
 
@@ -128,3 +128,10 @@ Notes to reviewer: paste the test instructions above.
 
 Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload the new zip on the existing item:
 Chrome: Package → Upload new package. Firefox: Upload New Version.
+
+
+## Version notes: 1.0.3
+
+- Upgrades: reads up to 30 listings per slot instead of 10 (same single search), so there is more to choose from.
+- Pricing: a valuable rare gets one more search, "as good as yours or better", so the site can show a price range instead of one number.
+- No new permissions, nothing new is collected.

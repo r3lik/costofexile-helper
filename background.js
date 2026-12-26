@@ -56,11 +56,11 @@ async function call(kind, url, init, attempt = 1) {
   return res.json();
 }
 
-async function search(league, query) {
+async function search(league, query, keep = 10) {
   const r = await call("search", `${TRADE}/search/poe2/${encodeURIComponent(league)}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(query),
   });
-  return { id: r.id, ids: (r.result || []).slice(0, 10), total: r.total || 0 };
+  return { id: r.id, ids: (r.result || []).slice(0, keep), total: r.total || 0 };
 }
 
 async function priceOne(job, divValue) {
@@ -84,19 +84,37 @@ async function priceOne(job, divValue) {
   }
   // listings: the compared items themselves (mods + price, no seller), for the page's market data
   const result = { prices: divs, total: s.total, mode, searchId: s.id, listings };
+  // Items worth something get one more search, "as good as yours or better" (every mod at its full roll): the
+  // cheapest of those is the top of the item's price range. The page says from what price it's worth a search.
+  if (job.ceil && divs.length && Math.min(...divs) >= (job.ceilFrom ?? Infinity)) {
+    try {
+      const c = await search(job.league, job.ceil);
+      if (onLog) onLog(`as-good-as-yours search: ${c.total} listings`);
+      let top = [];
+      if (c.ids.length) {
+        const r = await call("fetch", `${TRADE}/fetch/${c.ids.join(",")}?query=${c.id}`);
+        top = CoeLib.cleanPrices(CoeLib.toDivine(r.result || [], divValue));
+      }
+      result.ceil = { prices: top, total: c.total, searchId: c.id };
+    } catch (e) {
+      if (e.code !== "http") throw e;      // the trade site refused this one search: the price itself stands
+    }
+  }
   recent.set(job.key + "|" + job.league, { at: Date.now(), result });
   return result;
 }
 
 // "Upgrades": one search the page built (better than the equipped item for a goal, within a budget), then the
-// first 10 listings with their mods and prices, so the page can rank them.
+// first 30 listings with their mods and prices, so the page can rank them. (The trade site hands out listings ten
+// at a time; reading three pages costs no extra search and leaves enough to choose from after the page drops
+// the ones that aren't better.)
 async function upgradeOne(job, divValue) {
-  const s = await search(job.league, job.query);
+  const s = await search(job.league, job.query, 30);
   if (onLog) onLog(`upgrade search: ${s.total} listings`);
-  let listings = [];
-  if (s.ids.length) {
-    const r = await call("fetch", `${TRADE}/fetch/${s.ids.join(",")}?query=${s.id}`);
-    listings = (r.result || []).map((x) => CoeLib.compactListing(x, divValue)).filter(Boolean);
+  const listings = [];
+  for (let i = 0; i < s.ids.length; i += 10) {
+    const r = await call("fetch", `${TRADE}/fetch/${s.ids.slice(i, i + 10).join(",")}?query=${s.id}`);
+    listings.push(...(r.result || []).map((x) => CoeLib.compactListing(x, divValue)).filter(Boolean));
   }
   return { listings, total: s.total, searchId: s.id };
 }
