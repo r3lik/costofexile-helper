@@ -132,6 +132,22 @@ Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 ## Version notes: 1.0.3
 
-- Upgrades: reads up to 30 listings per slot instead of 10 (same single search), so there is more to choose from.
-- Pricing: a valuable rare gets one more search, "as good as yours or better", so the site can show a price range instead of one number.
-- No new permissions, nothing new is collected.
+Changelog (Firefox "Release notes", Chrome has no field for it):
+
+```
+1.0.3
+• Upgrades: reads up to 30 listings per gear slot instead of 10, so there is more to choose from. Still one search per slot.
+• Pricing: a rare worth half a divine or more gets one extra search, for items at least as good as yours, so the site can show a price range instead of a single number.
+• No new permissions. Nothing new is collected.
+```
+
+Notes to reviewer (both stores):
+
+```
+Changes since 1.0.2, all in background.js:
+1. Upgrade scans fetch up to 30 listings per search instead of 10. It is the same single search request; the listings are read in three requests of 10 ids each, which is how the trade site's own page loads them.
+2. After pricing a rare item whose cheapest listing is 0.5 Divine Orbs or more, the helper runs one additional search supplied by the page ("as good as yours or better") and returns its asking prices. Cheaper items get no extra search. If the trade site refuses that search, the first price stands.
+Both use the same two endpoints as before (search and fetch under https://www.pathofexile.com/api/trade2/) and the same pauses between requests. No new permissions, hosts, or data: the extra search returns the same listing fields (item base, mods, asking price; nothing about the seller).
+
+To test: follow the test instructions unchanged. For change 2, price a character with at least one rare worth 0.5 div or more, then click that item: its page shows "Price range" or "Nothing at least as good is for sale right now".
+```
