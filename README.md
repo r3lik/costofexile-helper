@@ -1,7 +1,7 @@
 # CostofExile.com Helper
 
 Browser extension for [costofexile.com](https://costofexile.com). It prices your Path of Exile 2 rare items
-by running trade-site searches **with your own login, in your own browser, only when you click Price**.
+by running trade-site searches **with your own login, in your own browser, only when you import a character or click Price**.
 The trade site is for signed-in players: sign in on pathofexile.com/trade2 first.
 Not affiliated with or endorsed by Grinding Gear Games.
 

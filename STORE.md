@@ -8,7 +8,7 @@ Shared text first, then what each store asks for on its own. Packages come from 
 | Field | Value |
 |---|---|
 | Name | CostofExile.com Helper |
-| Summary (132 chars max) | Prices your Path of Exile 2 rare items on costofexile.com via the official trade site, with your login. Runs only when you click Price. |
+| Summary (132 chars max) | Prices your Path of Exile 2 rare items on costofexile.com via the official trade site, with your login. Runs only when you price a character. |
 | Language | English |
 | Homepage | https://costofexile.com |
 | Support URL | https://github.com/r3lik/costofexile-helper/issues |
@@ -33,7 +33,7 @@ How it works
 • It paces itself well under the trade site's rate limits, pauses when needed, and stops if the trade site says to slow down.
 
 What it does not do
-• It never runs on its own: nothing happens until you click Price on costofexile.com.
+• It never runs on its own: it searches only when you import a character or click Price on costofexile.com.
 • It doesn't read your pathofexile.com pages, account, stash, cookies or login.
 • No ads, no analytics, no tracking.
 
@@ -113,7 +113,7 @@ Submit at https://addons.mozilla.org/developers/addon/submit/distribution (free,
 ### Privacy policy (Firefox wants the text, not a link)
 
 ```
-CostofExile.com Helper does not collect personal data. It runs only when you click Price on costofexile.com. It sends searches to the official Path of Exile trade site from your browser, signed in to your own account, and never reads your pathofexile.com pages, account, stash, cookies or login.
+CostofExile.com Helper does not collect personal data. It runs only when you import a character or click Price on costofexile.com. It sends searches to the official Path of Exile trade site from your browser, signed in to your own account, and never reads your pathofexile.com pages, account, stash, cookies or login.
 
 Asking prices it finds (converted to Divine Orbs) and an item fingerprint (base type, mod types and rough roll size) are sent to the CostofExile price service so other players see recent prices too. No account name, character name, IP address or login is ever shared or stored. No ads, analytics or tracking.
 
