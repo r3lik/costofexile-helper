@@ -12,6 +12,7 @@ Shared text first, then what each store asks for on its own. Packages come from 
 | Language | English |
 | Homepage | https://costofexile.com |
 | Support URL | https://github.com/r3lik/costofexile-helper/issues |
+| Source code | https://github.com/r3lik/costofexile-helper (also in the description's last section) |
 | Privacy policy | https://costofexile.com/privacy.html |
 | Screenshots (1280×800) | `store/screenshot-1.png` … `screenshot-5.png` (in order) |
 
@@ -35,6 +36,9 @@ What it does not do
 
 What is shared
 Asking prices the helper finds (converted to Divine Orbs) and an item fingerprint (base type + mod types + rough roll size) are sent to the CostofExile price service so other players see recent prices too. No account name, character name, IP address or login is ever shared. Details: https://costofexile.com/privacy.html
+
+Open source
+Read every line of it, or report a problem: https://github.com/r3lik/costofexile-helper
 
 Not affiliated with or endorsed by Grinding Gear Games.
 ```
