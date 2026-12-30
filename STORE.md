@@ -153,11 +153,9 @@ Changelog (Firefox "Release notes", Chrome has no field for it):
 Notes to reviewer (both stores):
 
 ```
-Changes since 1.0.4, all in background.js (function priceOne):
-1. The thresholds that choose between the searches the page supplies used to be constants in the helper; the page may now send them with each job: widenBelow/widenMax (when to also run the wider search it already supplies), tightFrom/tightMin (the tighter search added in 1.0.4), and keep (how many of the cheapest listings to read: 10, 20 or 30). Every value is clamped in the helper (function num), and without them the helper behaves exactly as 1.0.4.
-2. The result now includes how many listings each search matched ("tried"), which the helper already knew.
-3. Reading more than 10 listings uses the same fetch endpoint in requests of 10 ids, as the upgrade scan has done since 1.0.3.
-The searches themselves, the two endpoints (search and fetch under https://www.pathofexile.com/api/trade2/), the pauses between requests and the rate-limit handling are unchanged. One item takes at most five searches (four before): main, wider, tighter, widest, "as good as yours". No new permissions, hosts or data.
+Change since 1.0.5, in background.js (function priceOne) only:
+The page may now supply one more search per item ("mid": every searched mod required, at the main search's rolls) and the count below which to use it ("midBelow", default 8, clamped 3 to 50 in function num). It runs only after the tighter search added in 1.0.4 has found fewer than that many listings, and its result is used when it finds 3 or more and fewer than the main search's threshold. Without "mid" the helper behaves exactly as 1.0.5.
+The two endpoints (search and fetch under https://www.pathofexile.com/api/trade2/), the pauses between requests and the rate-limit handling are unchanged. One item takes at most six searches (five before): main, wider, tighter, middle, widest, "as good as yours". No new permissions, hosts or data.
 
 To test: follow the test instructions unchanged.
 ```
