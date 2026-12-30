@@ -70,17 +70,19 @@ async function search(league, query, keep = 10) {
 //               (default: don't; fewer than 3 always takes the wider search, as before)
 //   tight, tightFrom, tightMin   the tighter search, from how many matches to try it, and how many it must
 //               find to be used (default 3)
+//   mid, midBelow   (1.0.6) the search between the main and the tighter one (every mod, at the main search's
+//               rolls), tried when the tighter one found fewer than midBelow (default 8)
 //   keep        how many of the cheapest listings to read: 10, 20 or 30 (default 10)
 //   ceil, ceilFrom   the "as good as yours" search and from what price it's worth running
 // Each number is clamped to a sane range: a page can't make the helper search more than these steps allow
-// (one item takes at most 5 searches: main, wider, tighter, widest, as-good-as-yours).
+// (one item takes at most 6 searches: main, wider, tighter, middle, widest, as-good-as-yours).
 const num = (v, dflt, lo, hi) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt);
 
 async function priceOne(job, divValue) {
   const memo = recent.get(job.key + "|" + job.league);
   if (!job.force && memo && Date.now() - memo.at < 24 * 3600e3) return { ...memo.result, cached: true };   // force = re-price
   const keep = num(job.keep, 10, 10, 30), widenBelow = num(job.widenBelow, 3, 3, 50), widenMax = num(job.widenMax, 0, 0, 100000);
-  const tightFrom = num(job.tightFrom, Infinity, 20, Infinity), tightMin = num(job.tightMin, 3, 1, 50);
+  const tightFrom = num(job.tightFrom, Infinity, 20, Infinity), tightMin = num(job.tightMin, 3, 1, 50), midBelow = num(job.midBelow, 8, 3, 50);
   let s = await search(job.league, job.strict, keep), mode = "strict";
   const tried = { strict: s.total };          // how many each search matched: evidence for the page, no extra requests
   if (onLog) onLog(`search: ${s.total} listings`);
@@ -106,7 +108,19 @@ async function priceOne(job, divValue) {
       const t = await search(job.league, job.tight, keep);
       tried.tight = t.total;
       if (onLog) onLog(`tighter search: ${t.total} listings`);
-      if (t.total >= tightMin) { s = t; mode = "tight"; }
+      // The tighter search alone is all or nothing: 361 look-alikes became 3, asking 3, 15 and 30 div. When it
+      // finds only a handful, try the search in between; it contains the tight one's listings, so it is used
+      // whenever it finds enough to price from and is still narrower than the main search.
+      let m = null;
+      if (t.total < midBelow && job.mid && JSON.stringify(job.mid) !== JSON.stringify(job.strict)) {
+        try {
+          m = await search(job.league, job.mid, keep);
+          tried.mid = m.total;
+          if (onLog) onLog(`middle search: ${m.total} listings`);
+        } catch (e) { if (e.code !== "http") throw e; }
+      }
+      if (m && m.total >= 3 && m.total < tightFrom) { s = m; mode = "mid"; }
+      else if (t.total >= tightMin) { s = t; mode = "tight"; }
     } catch (e) {
       if (e.code !== "http") throw e;        // the trade site refused this one search: the main search stands
     }

@@ -168,6 +168,36 @@ test("a valuable item gets the as-good-as-yours search; a cheap one doesn't; a r
   assert.ok(out.some((m) => m.type === "done")); assert.equal(out.find((m) => m.type === "result").ceil, undefined);
 });
 
+test("a tight search that finds only a handful hands over to the middle search (1.0.6)", async () => {
+  const mk = (totals, midStatus = 200) => { const seen = []; return [seen, load(async (url, init) => {
+    if (url.includes("/search/")) { const q = JSON.parse(init.body); seen.push(q.tag);
+      if (q.tag === "mid" && midStatus !== 200) return resp(midStatus, {});
+      return resp(200, { id: q.tag, result: ["a", "b", "c"], total: totals[q.tag] }); }
+    return resp(200, { result: url.includes("query=mid") ? [listing(1, "divine"), listing(1, "divine"), listing(2, "divine")] : url.includes("query=tight") ? [listing(3, "divine"), listing(15, "divine"), listing(30, "divine")] : [listing(1, "exalted"), listing(1, "exalted"), listing(2, "exalted")] });
+  })]; };
+  const job = (k, extra = {}) => ({ type: "price", jobs: [{ key: "m" + k, league: "Standard", strict: { tag: "strict" }, tight: { tag: "tight" }, mid: { tag: "mid" }, tightFrom: 300, ...extra }], divValue: { exalted: 0.01 } });
+  let [seen, run] = mk({ strict: 361, tight: 3, mid: 24 });       // the ring: 361 look-alikes, 3 tight matches
+  let r = (await run(job(1))).find((m) => m.type === "result");
+  assert.deepEqual(seen, ["strict", "tight", "mid"]); assert.equal(r.mode, "mid"); assert.equal(r.total, 24); assert.deepEqual(r.prices, [1, 1, 2]);
+  assert.deepEqual(r.tried, { strict: 361, tight: 3, mid: 24 }); assert.equal(r.searchId, "mid");
+  [seen, run] = mk({ strict: 361, tight: 0, mid: 12 });           // nothing tight at all: the middle search still beats floor junk
+  r = (await run(job(2))).find((m) => m.type === "result");
+  assert.equal(r.mode, "mid");
+  [seen, run] = mk({ strict: 5000, tight: 40, mid: 900 });        // the tight search found enough: no middle search
+  r = (await run(job(3))).find((m) => m.type === "result");
+  assert.deepEqual(seen, ["strict", "tight"]); assert.equal(r.mode, "tight");
+  [seen, run] = mk({ strict: 5000, tight: 4, mid: 2400 });        // the middle one is as deep as the main search: the tight one stands
+  r = (await run(job(4))).find((m) => m.type === "result");
+  assert.equal(r.mode, "tight"); assert.equal(r.total, 4);
+  [seen, run] = mk({ strict: 5000, tight: 4, mid: 2 });           // (can't happen on the trade site, but) too few: the tight one stands
+  assert.equal((await run(job(5))).find((m) => m.type === "result").mode, "tight");
+  [seen, run] = mk({ strict: 361, tight: 3, mid: 24 }, 400);      // refused: the tight search stands, the run goes on
+  const out = await run(job(6));
+  assert.equal(out.find((m) => m.type === "result").mode, "tight"); assert.ok(out.some((m) => m.type === "done"));
+  [seen, run] = mk({ strict: 361, tight: 5, mid: 24 });           // the page says from how many: 4 here, so 5 is enough
+  assert.equal((await run(job(7, { midBelow: 4 }))).find((m) => m.type === "result").mode, "tight");
+});
+
 test("a deep market is priced from the tighter search; a shallow one, or a tight search that finds too little, isn't", async () => {
   const mk = (strictTotal, tightTotal, tightStatus = 200) => { const seen = []; return [seen, load(async (url, init) => {
     if (url.includes("/search/")) { const q = JSON.parse(init.body); seen.push(q.tag);

@@ -140,14 +140,13 @@ Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload t
 Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 
-## Version notes: 1.0.5
+## Version notes: 1.0.6
 
 Changelog (Firefox "Release notes", Chrome has no field for it):
 
 ```
-1.0.5
-• Pricing: when only a handful of listings match your item, the helper can now check a wider search too, so a price no longer rests on three or four sellers' asking prices. In testing on beta.costofexile.com first.
-• The site now sends the numbers that steer a search (when to widen, when to tighten, how many listings to read), so pricing can be improved without waiting for a new helper version.
+1.0.6
+• Pricing: when the tighter search finds only a handful of listings, the helper now tries one in between (every mod required, at the usual rolls), so a price no longer rests on three sellers asking wildly different amounts.
 • No new permissions. Nothing new is collected.
 ```
 
