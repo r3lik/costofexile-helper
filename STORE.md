@@ -140,6 +140,27 @@ Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload t
 Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 
+## Version notes: 1.0.7
+
+Changelog (Firefox "Release notes", Chrome has no field for it):
+
+```
+1.0.7
+• Upgrades: each listing now carries its level requirement, so the site can show "Requires: Level 61" on an upgrade.
+• No new permissions. Nothing new about you is collected.
+```
+
+Notes to reviewer (both stores):
+
+```
+Change since 1.0.6, in lib.js (function compactListing) only:
+Each trade listing handed to the page gains one field, "req": the item's level requirement, read from the "requirements" array the trade site already returns with the listing ({ name: "Level", values: [["61", 0]] }). It is kept only when it is a whole number from 1 to 100.
+No new request is made: the field comes from the fetch response the helper already reads. The two endpoints (search and fetch under https://www.pathofexile.com/api/trade2/), the pauses between requests and the rate-limit handling are unchanged. It is a property of the item for sale; nothing about the seller or the user is added.
+No new permissions, hosts or data.
+
+To test: follow the test instructions unchanged.
+```
+
 ## Version notes: 1.0.6
 
 Changelog (Firefox "Release notes", Chrome has no field for it):
