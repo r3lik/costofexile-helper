@@ -51,3 +51,7 @@ The page posts `{source: "coe-page", type: "price", jobs: [{key, league, strict,
 ## Store listing
 
 See [STORE.md](STORE.md) for the listing text, permission justifications and privacy answers.
+
+## Licence
+
+[MIT](LICENSE) for the code in this repository. It does not cover Path of Exile item names, art and game data, which belong to Grinding Gear Games, or price data from poe.ninja. CostofExile is a fan-made tool, not affiliated with or endorsed by Grinding Gear Games.
