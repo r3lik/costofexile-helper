@@ -59,3 +59,12 @@ test("listing mods arrive as objects from trade2: keep their text (real fetch sh
   assert.deepStrictEqual(c.mods.f, ["+30 to Dexterity"]);
   assert.strictEqual(c.div, 0.01);
 });
+
+test("a listing keeps its level requirement (1.0.7)", () => {
+  const { compactListing } = globalThis.CoeLib || require("../lib.js");
+  const mk = (requirements) => compactListing({ listing: { price: { amount: 1, currency: "divine" } }, item: { id: "a", baseType: "Heavy Bow", requirements } }, {});
+  assert.strictEqual(mk([{ name: "Level", values: [["65", 0]], displayMode: 0 }, { name: "Dex", values: [["142", 0]] }]).req, 65);
+  assert.strictEqual(mk([{ name: "[Level]", values: [["33", 0]] }]).req, 33);
+  assert.strictEqual(mk(undefined).req, undefined);
+  assert.strictEqual(mk([{ name: "Level", values: [["oops", 0]] }]).req, undefined);
+});

@@ -118,10 +118,13 @@
     for (const k of ["dps", "pdps", "edps", "ar", "ev", "es", "aps", "crit", "spirit", "block"]) {
       const v = NUM(it.extended && it.extended[k]); if (v !== undefined) ext[k] = v;
     }
+    // level requirement, as the trade site lists it: requirements: [{ name: "Level", values: [["65", 0]] }, ...]
+    const lv = (Array.isArray(it.requirements) ? it.requirements : []).find((r) => r && String(r.name || "").replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, "$1") === "Level");
+    const req = lv && Array.isArray(lv.values) && lv.values[0] ? parseInt(lv.values[0][0], 10) : NaN;
     return {
       iid: String(it.id || "").slice(0, 80),
       name: String(it.name || ""), base: String(it.baseType || it.typeLine || ""), frame: NUM(it.frameType),
-      ilvl: NUM(it.ilvl), corrupted: !!it.corrupted, mods, ext,
+      ilvl: NUM(it.ilvl), req: req > 0 && req <= 100 ? req : undefined, corrupted: !!it.corrupted, mods, ext,
       amount: p ? NUM(p.amount) : undefined, currency: p ? String(p.currency) : undefined,
       div: rate > 0 && p.amount > 0 ? Math.round(p.amount * rate * 1000) / 1000 : undefined,
       online: !!(l.listing && l.listing.account && l.listing.account.online),
