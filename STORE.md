@@ -163,7 +163,7 @@ Each trade listing handed to the page gains three fields, all read from the fetc
 No new request is made. The two endpoints (search and fetch under https://www.pathofexile.com/api/trade2/), the pauses between requests and the rate-limit handling are unchanged. All three are properties of the item for sale; nothing about the seller or the user is added.
 No new permissions, hosts or data.
 
-To test: follow the test instructions unchanged.
+To test: follow the test instructions unchanged. To see this change: after step 4, open a slot's results and point at an upgrade's name. Its card shows "Requires: Level N", and "Quality" and "Sockets" when the listing has them.
 ```
 
 ## Version notes: 1.0.7
