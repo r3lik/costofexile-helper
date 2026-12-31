@@ -68,3 +68,12 @@ test("a listing keeps its level requirement (1.0.7)", () => {
   assert.strictEqual(mk(undefined).req, undefined);
   assert.strictEqual(mk([{ name: "Level", values: [["oops", 0]] }]).req, undefined);
 });
+
+test("a listing keeps its quality and socket count (1.0.8)", () => {
+  const { compactListing } = globalThis.CoeLib || require("../lib.js");
+  const mk = (item) => compactListing({ listing: { price: { amount: 1, currency: "divine" } }, item: { id: "a", baseType: "Heavy Bow", ...item } }, {});
+  const c = mk({ properties: [{ name: "[Bow]", values: [] }, { name: "[Quality]", values: [["+20%", 1]] }], sockets: [{ group: 0, type: "rune" }, { group: 1, type: "rune" }] });
+  assert.strictEqual(c.quality, 20); assert.strictEqual(c.sockets, 2);
+  assert.strictEqual(mk({ properties: [{ name: "Quality", values: [["+7%", 1]] }] }).quality, 7);
+  const none = mk({}); assert.strictEqual(none.quality, undefined); assert.strictEqual(none.sockets, undefined);
+});

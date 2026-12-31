@@ -121,10 +121,17 @@
     // level requirement, as the trade site lists it: requirements: [{ name: "Level", values: [["65", 0]] }, ...]
     const lv = (Array.isArray(it.requirements) ? it.requirements : []).find((r) => r && String(r.name || "").replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, "$1") === "Level");
     const req = lv && Array.isArray(lv.values) && lv.values[0] ? parseInt(lv.values[0][0], 10) : NaN;
+    // quality, as the trade site lists it among the item's properties ({ name: "[Quality]", values: [["+20%", 1]] }),
+    // and how many rune sockets it has (filled or not)
+    const untag = (s) => String(s || "").replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, "$1");
+    const qp = (Array.isArray(it.properties) ? it.properties : []).find((r) => r && untag(r.name) === "Quality");
+    const quality = qp && Array.isArray(qp.values) && qp.values[0] ? parseInt(String(qp.values[0][0]).replace(/[^0-9]/g, ""), 10) : NaN;
+    const sockets = Array.isArray(it.sockets) ? it.sockets.length : 0;
     return {
       iid: String(it.id || "").slice(0, 80),
       name: String(it.name || ""), base: String(it.baseType || it.typeLine || ""), frame: NUM(it.frameType),
-      ilvl: NUM(it.ilvl), req: req > 0 && req <= 100 ? req : undefined, corrupted: !!it.corrupted, mods, ext,
+      ilvl: NUM(it.ilvl), req: req > 0 && req <= 100 ? req : undefined, quality: quality > 0 && quality <= 40 ? quality : undefined,
+      sockets: sockets > 0 && sockets <= 6 ? sockets : undefined, corrupted: !!it.corrupted, mods, ext,
       amount: p ? NUM(p.amount) : undefined, currency: p ? String(p.currency) : undefined,
       div: rate > 0 && p.amount > 0 ? Math.round(p.amount * rate * 1000) / 1000 : undefined,
       online: !!(l.listing && l.listing.account && l.listing.account.online),
