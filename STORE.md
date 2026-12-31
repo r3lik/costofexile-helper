@@ -140,6 +140,32 @@ Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload t
 Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 
+## Version notes: 1.0.8
+
+1.0.7 may never have been uploaded to the stores; 1.0.8 includes everything in it.
+
+Changelog (Firefox "Release notes", Chrome has no field for it):
+
+```
+1.0.8
+• Upgrades: each listing now carries its level requirement, quality and number of rune sockets, so the site can show them on an upgrade ("Requires: Level 61", "Quality: +20%", "Sockets: 2").
+• No new permissions. Nothing new about you is collected.
+```
+
+Notes to reviewer (both stores):
+
+```
+Change since 1.0.6, in lib.js (function compactListing) only:
+Each trade listing handed to the page gains three fields, all read from the fetch response the helper already receives:
+- "req": the item's level requirement, from its "requirements" array ({ name: "Level", values: [["61", 0]] }); kept when it is a whole number from 1 to 100.
+- "quality": from its "properties" array ({ name: "[Quality]", values: [["+20%", 1]] }); kept from 1 to 40.
+- "sockets": the length of its "sockets" array; kept from 1 to 6.
+No new request is made. The two endpoints (search and fetch under https://www.pathofexile.com/api/trade2/), the pauses between requests and the rate-limit handling are unchanged. All three are properties of the item for sale; nothing about the seller or the user is added.
+No new permissions, hosts or data.
+
+To test: follow the test instructions unchanged.
+```
+
 ## Version notes: 1.0.7
 
 Changelog (Firefox "Release notes", Chrome has no field for it):
