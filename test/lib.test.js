@@ -105,3 +105,21 @@ test("a listing keeps its quality and socket count (1.0.8)", () => {
   assert.strictEqual(mk({ properties: [{ name: "Quality", values: [["+7%", 1]] }] }).quality, 7);
   const none = mk({}); assert.strictEqual(none.quality, undefined); assert.strictEqual(none.sockets, undefined);
 });
+
+test("a listing keeps each rolled mod's tier as the trade site names it (1.0.12; real fetch shape, 2027-01-01)", () => {
+  const { compactListing } = globalThis.CoeLib || require("../lib.js");
+  const l = { listing: { price: { amount: 1, currency: "divine" }, account: { name: "Seller" } }, item: { id: "abc", baseType: "Heavy Bow", frameType: 2,
+    explicitMods: [
+      { description: "Adds 1 to 44 [Lightning|Lightning] Damage", hash: "stat.explicit.stat_3336890334", mods: [{ name: "Crackling", tier: "P7", level: 33, magnitudes: [{ min: "1", max: "2" }, { min: "36", max: "52" }] }] },
+      { description: "205% increased [Physical] Damage", hash: "stat.explicit.stat_1509134228", mods: [{ name: "Conqueror's", tier: "P3", level: 65, magnitudes: [{ min: "55", max: "64" }] }, { name: "Cruel", tier: "P3", level: 60, magnitudes: [{ min: "135", max: "154" }] }] },
+      { description: "+9 to [Dexterity|Dexterity]", hash: "stat.explicit.stat_3261801346", mods: [] },
+      "+30 to Strength"],
+    implicitMods: [{ description: "[Mark|Mark] Skills have +1 to [Limit]", hash: "stat.implicit.stat_1453687670", mods: [{ magnitudes: [{ min: "1", max: "1" }] }] }],
+    runeMods: [{ description: "36% increased [Physical] Damage", hash: "stat.rune.stat_1509134228" }] } };
+  const c = compactListing(l, {});
+  assert.deepStrictEqual(c.tm, { e: [{ t: "P7", h: "stat_3336890334", l: 33, m: [[1, 2], [36, 52]] }, { t: "P3+P3" }, null, null] });
+  assert.strictEqual(c.mods.e.length, c.tm.e.length);                 // aligned with the mod lines
+  assert.ok(!JSON.stringify(c).includes("Seller") && !JSON.stringify(c).includes("Crackling"));
+  // nothing to tell: no field at all
+  assert.strictEqual(compactListing({ listing: {}, item: { id: "x", baseType: "Gold Ring", explicitMods: ["+30 to Strength"] } }, {}).tm, undefined);
+});

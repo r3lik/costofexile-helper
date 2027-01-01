@@ -140,6 +140,22 @@ Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload t
 Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 
+## Version notes: 1.0.12
+
+Changelog (Firefox "Release notes", Chrome has no field for it):
+
+```
+1.0.12
+• Upgrades: each listing's mods now carry their tier (as the trade site shows it), so the site can label them T1, T2…
+• No new permissions. Nothing new about you is collected.
+```
+
+Notes to reviewer (both stores):
+
+```
+Change since 1.0.11, in lib.js only (compactListing and a new helper modTier): for each rolled mod of a listing the extension now also keeps what the trade site's fetch response says about the mod itself: its tier ("P3"), the stat's id, the item level the tier needs and the range it rolls in. That is game data about the mod; nothing about the listing's seller is kept, as before. No new request, permission, host or data about the user. Test steps are unchanged. To see it: after step 4, open an upgrade's "Mods" and each mod ends with a small tier label such as T2.
+```
+
 ## Version notes: 1.0.11
 
 Changelog (Firefox "Release notes", Chrome has no field for it):
