@@ -140,6 +140,22 @@ Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload t
 Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 
+## Version notes: 1.0.11
+
+Changelog (Firefox "Release notes", Chrome has no field for it):
+
+```
+1.0.11
+• Upgrades: each listing now says whether it is an instant buyout, so the site shows "Instant buyout" there and the seller's online status only on in-person listings.
+• No new permissions. Nothing new about you is collected.
+```
+
+Notes to reviewer (both stores):
+
+```
+Change since 1.0.10, in lib.js compactListing only: one new boolean per listing, "instant", true when the trade site's fetch response has a numeric listing.fee (the marker of an instant-buyout listing). The fee amount, the seller and the whisper are still not kept. No new request, permission, host or data. Test steps are unchanged. To see it: after step 4, upgrades that can be bought instantly read "Instant buyout" beside their Trade button.
+```
+
 ## Version notes: 1.0.10
 
 1.0.9 may not have been uploaded to the stores; 1.0.10 includes it.

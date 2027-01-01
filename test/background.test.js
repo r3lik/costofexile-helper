@@ -116,7 +116,7 @@ test("upgrade batch: one search, listings come back with mods and price but noth
     return resp(200, { result: [
       { id: "a", listing: { price: { amount: 2, currency: "divine" }, account: { name: "SellerName#1234", online: { league: "x" }, lastCharacterName: "Bob" }, whisper: "@Bob hi" },
         item: { id: "item1", name: "Doom Grip", baseType: "Utility Wraps", frameType: 2, ilvl: 80, explicitMods: ["+90 to maximum Life"], extended: { es: 120, ev: 300 } } },
-      { id: "b", listing: { price: { amount: 50, currency: "exalted" }, account: { name: "Other", online: null } },
+      { id: "b", listing: { price: { amount: 50, currency: "exalted" }, account: { name: "Other", online: null }, fee: 27180 },
         item: { id: "item2", name: "Grim Hold", baseType: "Utility Wraps", frameType: 2, explicitMods: ["+70 to maximum Life"], runeMods: ["+10% to Fire Resistance"] } },
     ] });
   });
@@ -130,6 +130,7 @@ test("upgrade batch: one search, listings come back with mods and price but noth
   assert.equal(r.listings[0].online, true);
   assert.equal(r.listings[1].div, 0.5);
   assert.equal(r.listings[1].online, false);
+  assert.equal(r.listings[1].instant, true); assert.equal(r.listings[0].instant, undefined);   // the gold fee marks an instant buyout
   assert.deepEqual(r.listings[0].ext, { ev: 300, es: 120 });
   const text = JSON.stringify(r);
   assert.ok(!/SellerName|Bob|Other|whisper/.test(text), "no seller details leave the helper");

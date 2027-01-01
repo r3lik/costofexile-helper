@@ -142,6 +142,8 @@
       amount: p ? NUM(p.amount) : undefined, currency: p ? String(p.currency) : undefined,
       div: rate > 0 && p.amount > 0 ? Math.round(p.amount * rate * 1000) / 1000 : undefined,
       online: !!(l.listing && l.listing.account && l.listing.account.online),
+      // an instant-buyout listing carries the gold fee the buyer pays; an in-person (whisper) one has none
+      instant: l.listing && typeof l.listing.fee === "number" ? true : undefined,
     };
   }
 
