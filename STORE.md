@@ -19,30 +19,30 @@ Shared text first, then what each store asks for on its own. Packages come from 
 ### Description
 
 ```
-See what your Path of Exile 2 character's gear is worth at today's prices, on costofexile.com.
+See what a Path of Exile 2 character's gear is worth at today's prices, on costofexile.com.
 
-Uniques, currency and gems are priced from public market data. Rares are different: no two are alike, and the only place to price one is the official trade site, which only answers signed-in players. This helper runs those searches in your own browser, with your own login: the same searches you would make by hand, done for every item in one click.
+Uniques and currency are priced from public market data. Rares are different: no two are alike, and the only place to price one is the official trade site, which only answers signed-in players. This helper runs those searches in your own browser, with your own login: the same searches you would make by hand, done for every item in one click.
 
 What you get
-• A price for every rare you're wearing, from real listings of similar items.
+• A price for every rare and magic item a character wears, from real listings of similar items.
 • A price range for valuable items: the cheapest similar listing, and what an item at least as good as yours costs.
 • A confidence rating with the reasons: how many listings match, how many sit at that price, how close they are to your item.
-• Upgrades (beta): pick a goal and a budget, and see better items for each gear slot, with what you gain and what you lose.
+• Upgrades: pick a goal and a budget, and see better items for each gear slot, with what you gain and what you lose.
 
 How to use it
 1. Sign in on pathofexile.com/trade2.
-2. On costofexile.com, import your character (a Path of Building code, or an item's text copied in game).
-3. Click "Price … automatically". Prices fill in item by item.
-4. For Upgrades, switch on "Beta features" at the bottom of the site, open the Upgrades tab and click Scan.
+2. On costofexile.com, import a character (a Path of Building code or pobb.in link, or an item's text copied in game).
+3. Pricing starts by itself and prices fill in item by item. Flasks and charms are cheap, so they wait for their own button in the price list.
+4. For Upgrades, open the Upgrades tab and click Scan.
 
 How it searches
-• One search per item. An item with hundreds of look-alikes gets one tighter search, so it isn't priced from the cheapest junk; a valuable item gets one more for the price range.
-• It stays well under the trade site's rate limits, pauses when needed, and stops if the trade site says to slow down.
+• One search per item to start. When few listings match it tries a wider search; when hundreds match it tries a tighter one, so an item isn't priced from the cheapest junk. A valuable item gets one more for the price range.
+• It stays under the trade site's rate limits, counts searches you make yourself, pauses when needed, and stops if the trade site says to slow down.
 
 What it does not do
-• It never runs on its own. It searches only when you import a character, click Price or scan for upgrades.
+• It never runs on its own. It searches only when you import or update a character, click Price or Re-price, or scan for upgrades.
 • It doesn't read your pathofexile.com pages, account, stash, cookies or login.
-• It works only on costofexile.com and its testing site, beta.costofexile.com. It does nothing on any other site.
+• It works only on costofexile.com and its two testing sites, beta.costofexile.com and dev.costofexile.com. It does nothing on any other site.
 • No ads, no analytics, no tracking.
 
 What is shared
@@ -62,7 +62,7 @@ Fan-made. Not affiliated with or endorsed by Grinding Gear Games.
 ```
 1. Sign in on https://www.pathofexile.com/trade2, then open https://costofexile.com/#import
 2. Paste any Path of Exile 2 Path of Building code (Import/Export Build → Generate → Copy in Path of Building 2) or the item text of a rare item (Ctrl+C on an item in game) and click Show prices.
-3. On the character page, click "Price N items automatically". Prices appear item by item; the helper pauses between searches to respect the trade site's limits.
+3. On the character page, pricing starts by itself (if it doesn't, click "Price N items automatically"). Prices appear item by item; the helper pauses between searches to respect the trade site's limits.
 4. Upgrades: on the same page, open the "Upgrades" tab, pick a goal and a budget and click "Scan N slots". Better items appear per slot, best deals first.
 A Path of Exile account (free) signed in on pathofexile.com/trade2 is required. Without it, the extension shows "Sign in on pathofexile.com/trade2, then try again."
 ```
