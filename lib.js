@@ -30,7 +30,7 @@
     constructor(defaults, now = () => Date.now()) {
       this.limits = defaults;          // [{max, period}] until the first response tells us the real ones
       this.sent = [];                  // timestamps (ms) of our own requests
-      this.serverUsed = new Map();     // period -> {used, at}
+      this.serverUsed = new Map();     // period -> {used, at, foreign}: foreign = the part of "used" that is not ours
       this.now = now;
     }
     /* ms to wait before the next request is allowed (0 = go) */
@@ -42,12 +42,14 @@
         const win = period * 1000;
         const mine = this.sent.filter((s) => s > t - win);
         const srv = this.serverUsed.get(period);
-        const srvUsed = srv && srv.at > t - win ? srv.used : 0;
-        if (Math.max(mine.length, srvUsed) >= cap) {
-          // our oldest request in the window ages out first; if the load is not ours, wait the window
-          const free = mine.length >= cap ? mine[mine.length - cap] + win - t : srv.at + win - t;
-          w = Math.max(w, free + 250);
-        }
+        // What the trade site counted includes our own requests. Only the rest (the player's own searches in
+        // another tab, or ours from before the browser restarted this worker) is load we can't date, so only that
+        // part makes us sit out a whole window. Until 1.0.10 the whole count did: after our oldest request aged
+        // out, the helper waited a second time for a count that was its own (two 30 s waits in a row).
+        const foreign = srv && srv.at > t - win ? srv.foreign : 0;
+        const room = cap - foreign;                       // how many of ours fit in this window
+        if (room <= 0) w = Math.max(w, srv.at + win - t + 250);
+        else if (mine.length >= room) w = Math.max(w, mine[mine.length - room] + win - t + 250);
       }
       return Math.max(0, w);
     }
@@ -57,7 +59,7 @@
       for (const { max, period } of this.limits) {
         const cap = Math.max(1, Math.floor(max * SHARE)), win = period * 1000;
         const mine = this.sent.filter((s) => s > t - win).length, srv = this.serverUsed.get(period);
-        const used = Math.max(mine, srv && srv.at > t - win ? srv.used : 0);
+        const used = mine + (srv && srv.at > t - win ? srv.foreign : 0);
         if (used >= cap) return { max, period, cap, used };
       }
       return null;
@@ -67,7 +69,11 @@
       const rules = parseRules(headers);
       if (!rules.length) return;
       this.limits = rules.map(({ max, period }) => ({ max, period }));
-      for (const r of rules) this.serverUsed.set(r.period, { used: r.used, at: this.now() });
+      const t = this.now();
+      for (const r of rules) {
+        const mine = this.sent.filter((s) => s > t - r.period * 1000).length;   // this request is already in `sent`
+        this.serverUsed.set(r.period, { used: r.used, at: t, foreign: Math.max(0, r.used - mine) });
+      }
     }
   }
 

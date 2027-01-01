@@ -25,6 +25,34 @@ test("gate allows four fifths of the limit, then waits for the window", () => {
   assert.strictEqual(g.wait(), 0);
 });
 
+test("the trade site's count of our own requests is not waited for twice", () => {
+  // a real run: 12 searches in 29 s hit the 12-a-minute cap; once the oldest aged out the helper waited 29 s more,
+  // until the site's last report ("12 used") was a minute old, although all 12 were its own
+  let t = 0;
+  const g = new RateGate([{ max: 15, period: 60 }], () => t);
+  for (let i = 0; i < 12; i++) {
+    assert.strictEqual(g.wait(), 0); g.record();
+    g.update(H({ "X-Rate-Limit-Rules": "Ip", "X-Rate-Limit-Ip": "15:60:300", "X-Rate-Limit-Ip-State": `${i + 1}:60:0` }));
+    t += 2600;
+  }
+  const w = g.wait();                                   // the first request was 31.2 s ago
+  assert.ok(w > 28000 && w < 30000, `waited ${w}`);
+  t += w;
+  assert.strictEqual(g.wait(), 0);                      // no second wait
+  assert.strictEqual(g.binding(), null);
+});
+
+test("searches the player made elsewhere still count, on top of ours", () => {
+  let t = 0;
+  const g = new RateGate([{ max: 15, period: 60 }], () => t);
+  g.record();
+  g.update(H({ "X-Rate-Limit-Rules": "Ip", "X-Rate-Limit-Ip": "15:60:300", "X-Rate-Limit-Ip-State": "9:60:0" }));   // 8 are not ours
+  for (let i = 0; i < 3; i++) { t += 1000; assert.strictEqual(g.wait(), 0); g.record(); }   // 4 of ours + 8 = the cap of 12
+  t += 1000;
+  assert.ok(g.wait() > 50000);
+  assert.deepEqual(g.binding(), { max: 15, period: 60, cap: 12, used: 12 });
+});
+
 test("gate respects what the player already used in another tab", () => {
   let t = 1000;
   const g = new RateGate([{ max: 15, period: 60 }], () => t);

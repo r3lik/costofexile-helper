@@ -140,6 +140,25 @@ Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload t
 Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 
+## Version notes: 1.0.10
+
+1.0.9 may not have been uploaded to the stores; 1.0.10 includes it.
+
+Changelog (Firefox "Release notes", Chrome has no field for it):
+
+```
+1.0.10
+• Faster pricing: fixes an unnecessary second pause. After waiting for the trade site's per-minute limit, the helper waited again for a count that was made up of its own searches.
+• Uses up to four fifths of the trade site's search allowance (was two thirds). It still counts your own searches and stops when the site asks it to slow down.
+• No new permissions. Nothing new about you is collected.
+```
+
+Notes to reviewer (both stores):
+
+```
+Changes since 1.0.8, in lib.js only (class RateGate): (1) the constant SHARE, the share of each published trade-site rate limit the extension allows itself, is 4/5 instead of 2/3; (2) the usage count reported in the trade site's X-Rate-Limit-*-State headers is no longer added on top of the extension's own requests that it already counted. No new request, permission, host or data. Test steps are unchanged.
+```
+
 ## Version notes: 1.0.9
 
 Changelog (Firefox "Release notes", Chrome has no field for it):
