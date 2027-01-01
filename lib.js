@@ -23,7 +23,8 @@
   }
 
   // Share of each GGG limit we allow ourselves (the player may be searching by hand in another tab too).
-  const SHARE = 2 / 3;
+  // Four fifths since 1.0.9 (was two thirds): a full character no longer runs into the five-minute search window.
+  const SHARE = 4 / 5;
 
   class RateGate {
     constructor(defaults, now = () => Date.now()) {

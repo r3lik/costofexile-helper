@@ -140,6 +140,22 @@ Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload t
 Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 
+## Version notes: 1.0.9
+
+Changelog (Firefox "Release notes", Chrome has no field for it):
+
+```
+1.0.9
+• Faster pricing: the helper now uses up to four fifths of the trade site's search allowance (was two thirds), so a full character is less likely to pause for several minutes. It still counts your own searches and stops when the site asks it to slow down.
+• No new permissions. Nothing new about you is collected.
+```
+
+Notes to reviewer (both stores):
+
+```
+Change since 1.0.8, in lib.js only: the constant SHARE (the share of each published trade-site rate limit the extension allows itself) is 4/5 instead of 2/3. No new request, permission, host or data. Test steps are unchanged.
+```
+
 ## Version notes: 1.0.8
 
 1.0.7 may never have been uploaded to the stores; 1.0.8 includes everything in it.

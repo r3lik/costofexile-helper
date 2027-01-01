@@ -16,7 +16,7 @@ Not affiliated with or endorsed by Grinding Gear Games.
 
 ## Rate limits
 
-Every trade response reports GGG's limits (`X-Rate-Limit-*`). The helper stays at or under two thirds of each
+Every trade response reports GGG's limits (`X-Rate-Limit-*`). The helper stays at or under four fifths of each
 window, counts searches you make yourself in another tab, and stops the whole batch on the first 429,
 login error or maintenance answer. Results are remembered for 24 hours, so the same item isn't searched twice.
 
