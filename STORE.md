@@ -140,6 +140,22 @@ Bump `version` in `manifest.json`, run `python3 scripts/build.py`, then upload t
 Chrome: Package → Upload new package. Firefox: Upload New Version.
 
 
+## Version notes: 1.0.13
+
+Changelog (Firefox "Release notes", Chrome has no field for it):
+
+```
+1.0.13
+• Upgrades: an instant-buyout listing now carries its gold fee, so the site shows what the purchase costs in gold.
+• No new permissions. Nothing new about you is collected.
+```
+
+Notes to reviewer (both stores):
+
+```
+Change since 1.0.12, in lib.js only (compactListing): for an instant-buyout listing the extension now also keeps the listing's gold fee, a number the trade site's fetch response already carries (listing.fee). It was already read to tell instant-buyout listings apart; now the number itself is passed to the page. Nothing about the seller is kept, as before. No new request, permission, host or data about the user. Test steps are unchanged. To see it: after step 4, an upgrade marked "Instant buyout" also shows its fee in gold.
+```
+
 ## Version notes: 1.0.12
 
 Changelog (Firefox "Release notes", Chrome has no field for it):

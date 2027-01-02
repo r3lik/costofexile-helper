@@ -160,6 +160,8 @@
       online: !!(l.listing && l.listing.account && l.listing.account.online),
       // an instant-buyout listing carries the gold fee the buyer pays; an in-person (whisper) one has none
       instant: l.listing && typeof l.listing.fee === "number" ? true : undefined,
+      // ...and that fee, in gold, so the page can say what the purchase costs on top of the price (1.0.13)
+      fee: l.listing && typeof l.listing.fee === "number" && l.listing.fee >= 0 && l.listing.fee < 1e9 ? Math.round(l.listing.fee) : undefined,
     };
   }
 

@@ -131,6 +131,7 @@ test("upgrade batch: one search, listings come back with mods and price but noth
   assert.equal(r.listings[1].div, 0.5);
   assert.equal(r.listings[1].online, false);
   assert.equal(r.listings[1].instant, true); assert.equal(r.listings[0].instant, undefined);   // the gold fee marks an instant buyout
+  assert.equal(r.listings[1].fee, 27180); assert.equal(r.listings[0].fee, undefined);               // ...and is passed on, in gold (1.0.13)
   assert.deepEqual(r.listings[0].ext, { ev: 300, es: 120 });
   const text = JSON.stringify(r);
   assert.ok(!/SellerName|Bob|Other|whisper/.test(text), "no seller details leave the helper");
